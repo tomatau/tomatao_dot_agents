@@ -35,6 +35,10 @@ hook, a CLI command, a route, a tool definition.
   column needs one citing test anywhere.
 - A row with an `Applicability` column needs coverage only when it is
   `Current`.
+- A package applies a requirement that an enclosing `requirements.md` defines
+  by repeating its ID in a row of its own, with its own `Surfaces` and
+  `Applicability`. That reference carries the coverage for the package, and the
+  definition then needs no citation of its own.
 
 ## System tests
 
