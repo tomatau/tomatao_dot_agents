@@ -73,6 +73,8 @@ a copy at `.checks/traceability.py`.
 - If the copy is missing, copy it in. If its version is older, offer an update.
 - Run it with `uv run .checks/traceability.py` in a uv project, or `python3`
   otherwise. It takes no arguments.
+- A project may list files to skip, such as templates or agent instructions,
+  as globs in `.checks/traceability.ignore`.
 - The project decides how to call it locally and in CI. Propose the wiring as
   one change for the user to approve; do not make it unasked.
 
