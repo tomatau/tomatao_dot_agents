@@ -68,6 +68,8 @@ export function jsonMcpAdapter(cfg: JsonMcp): McpAdapter {
     },
 
     add: (s: McpServer) => edit(s.name, cfg.entry(s)),
+    // Modifying the key keeps its place, so an update shows as a change.
+    update: (s: McpServer) => edit(s.name, cfg.entry(s)),
     remove: (name: string) => edit(name, undefined),
   })
 }

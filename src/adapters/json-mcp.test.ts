@@ -64,21 +64,25 @@ describe('converging a harness config', () => {
     expect(await readFile(file, 'utf8')).toBe(before)
   })
 
-  test('repins a server whose transport changed', async () => {
+  test('repins a server whose transport changed, where it stands', async () => {
     // Arrange
-    await adapter().apply([ours], managed)
+    await adapter().apply([ours, alsoOurs], managed)
     const moved: McpServer = {
       name: ours.name,
       transport: { kind: 'http', url: 'http://127.0.0.1:9999/mcp/profile/' },
     }
 
     // Act
-    const rows = await adapter().apply([moved], managed)
+    const rows = await adapter().apply([moved, alsoOurs], managed)
 
-    // Assert
+    // Assert: updated in place, so the diff shows only what changed.
     const expectedUrl = 'http://127.0.0.1:9999/mcp/profile/'
-    expect(states(rows)).toEqual({ [ours.name]: 'updated' })
+    expect(states(rows)).toEqual({
+      [ours.name]: 'updated',
+      [alsoOurs.name]: 'ok',
+    })
     expect((await pinned())[ours.name]).toEqual({ url: expectedUrl })
+    expect(Object.keys(await pinned())).toEqual([ours.name, alsoOurs.name])
   })
 
   test('unpins a managed server that is no longer wanted', async () => {
