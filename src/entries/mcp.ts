@@ -31,7 +31,7 @@ for (const { adapter, enable } of harnesses) {
     ? await adapter.verify(desired, managed)
     : await adapter.apply(desired, managed)
   for (const r of rows) {
-    if (r.state === 'missing' || r.state === 'wrong-url') failures++
+    if (r.state === 'missing' || r.state === 'outdated') failures++
     console.log(
       `${r.name.padEnd(nameWidth)}${r.state.padEnd(10)}${r.server.padEnd(24)}${r.detail}`,
     )

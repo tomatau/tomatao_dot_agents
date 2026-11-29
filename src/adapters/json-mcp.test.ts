@@ -109,7 +109,7 @@ describe('converging a harness config', () => {
 describe('reporting without writing', () => {
   test.each([
     ['missing', {}],
-    ['wrong-url', { url: 'http://127.0.0.1:1234/mcp/profile/' }],
+    ['outdated', { url: 'http://127.0.0.1:1234/mcp/profile/' }],
   ])('reports a %s pin', async (expectedState, entry) => {
     // Arrange
     const existing = expectedState === 'missing' ? {} : { [ours.name]: entry }

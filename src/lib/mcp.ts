@@ -2,6 +2,8 @@
 export interface McpServer {
   name: string
   transport: McpTransport
+  /** Only these of the server's tools, where a harness can limit them; absent is all. */
+  tools?: string[]
 }
 
 /** How a harness reaches a server: an endpoint it calls, or a process it spawns. */

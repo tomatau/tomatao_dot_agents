@@ -11,6 +11,30 @@ export interface BankEndpoint {
 
 const BANK = '{bank}'
 
+/**
+ * The Hindsight MCP tools that only read. A `read` bank is pinned with just
+ * these where a harness can limit tools, so an agent can recall from it but
+ * never write to it. A tool Hindsight adds later stays hidden until listed.
+ */
+const READ_TOOLS = [
+  'get_bank',
+  'get_document',
+  'get_knowledge_base_tree',
+  'get_knowledge_page',
+  'get_memory',
+  'get_mental_model',
+  'get_operation',
+  'list_directives',
+  'list_documents',
+  'list_memories',
+  'list_mental_models',
+  'list_operations',
+  'list_tags',
+  'recall',
+  'reflect',
+  'search_knowledge_base',
+]
+
 /** Read the endpoint settings, rejecting a file that cannot address a bank. */
 export function parseEndpoint(
   where: string,
@@ -36,6 +60,7 @@ export function bankServers(
       kind: 'http',
       url: `${base}${endpoint.path.replaceAll(BANK, bank.id)}`,
     },
+    tools: bank.access === 'read' ? READ_TOOLS : undefined,
   }))
 }
 

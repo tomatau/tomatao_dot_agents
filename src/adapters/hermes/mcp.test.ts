@@ -73,6 +73,27 @@ describe('pinning servers in a Hermes profile', () => {
     expect(await Bun.file(file).exists()).toBe(false)
   })
 
+  test('limits a server to the tools it may use, and adds the limit to an existing pin', async () => {
+    // Arrange: the server is already pinned, without a limit.
+    const readOnly = { ...remote, tools: ['recall', 'reflect'] }
+    await writeFile(file, 'model:\n  default: some-model\n')
+    await adapter().apply([remote, local], managed)
+
+    // Act
+    const rows = await adapter().apply([readOnly, local], managed)
+
+    // Assert: the limited server is updated where it stands.
+    expect(rows.map(r => r.state)).toEqual(['updated', 'ok'])
+    expect(Object.keys(await servers())).toEqual([remote.name, local.name])
+    expect((await servers())[remote.name]).toEqual({
+      url: 'http://127.0.0.1:8888/mcp/profile/',
+      tools: { include: ['recall', 'reflect'] },
+    })
+    expect((await adapter().verify([readOnly, local], managed))[0].state).toBe(
+      'ok',
+    )
+  })
+
   test('names the entry when its config gives no file', () => {
     expect(() => mcp({ scope: 'user' } as McpConfig, ENTRY)).toThrow(
       `config/adapters[.local].yml: ${ENTRY} mcp needs \`file\``,

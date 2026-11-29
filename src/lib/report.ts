@@ -33,7 +33,7 @@ const SEVERITIES: Record<string, Severity> = {
   external: 'info',
   stale: 'warn',
   missing: 'warn',
-  'wrong-url': 'warn',
+  outdated: 'warn',
   'wrong-target': 'warn',
   'broken-link': 'warn',
   'missing-skill-md': 'warn',

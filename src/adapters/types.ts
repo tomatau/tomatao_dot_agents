@@ -24,7 +24,8 @@ export type McpState =
   | 'updated'
   | 'stale'
   | 'missing'
-  | 'wrong-url'
+  /** Pinned, but not as wanted: its transport or tools differ. */
+  | 'outdated'
   | 'conflict'
   /** A harness config file that does not exist, which is never created. */
   | 'no-config'
