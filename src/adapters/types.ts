@@ -45,3 +45,18 @@ export interface McpAdapter {
   /** Report the harness's current pins against `desired`, without writing. */
   verify(desired: McpServer[], managed: Set<string>): Promise<McpRow[]>
 }
+
+/** `no-config` is a harness config file that does not exist, which is never created. */
+export type MountState = 'ok' | 'added' | 'missing' | 'no-config'
+
+/**
+ * Makes one harness config file mount skill directories. Entries it was not
+ * asked for are the user's and are left alone.
+ */
+export interface SkillMountAdapter {
+  name: string
+  /** Add `dir` when the file does not mount it yet. */
+  apply(dir: string): Promise<MountState>
+  /** Report whether the file mounts `dir`, without writing. */
+  verify(dir: string): Promise<MountState>
+}

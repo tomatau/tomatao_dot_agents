@@ -39,6 +39,7 @@ const SEVERITIES: Record<string, Severity> = {
   'missing-skill-md': 'warn',
   conflict: 'fail',
   'foreign-file': 'fail',
+  'no-config': 'fail',
   error: 'fail',
 }
 

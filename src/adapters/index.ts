@@ -1,6 +1,11 @@
 import type { HarnessConfig } from '../settings/adapters'
-import type { McpAdapter, PersonalisationAdapter } from './types'
+import type {
+  McpAdapter,
+  PersonalisationAdapter,
+  SkillMountAdapter,
+} from './types'
 import { loadAdaptersConfig } from '../settings/adapters'
+import { ADAPTERS_YML, configWhere } from '../settings/yaml'
 import { mcp as antigravityMcp } from './antigravity/mcp'
 import { personalisation as antigravity } from './antigravity/personalisation'
 import { mcp as claudeMcp } from './claude/mcp'
@@ -9,6 +14,7 @@ import { mcp as codexMcp } from './codex/mcp'
 import { personalisation as codex } from './codex/personalisation'
 import { mcp as cursorMcp } from './cursor/mcp'
 import { personalisation as cursor } from './cursor/personalisation'
+import { skills as hermesSkills } from './hermes/skills'
 import { mcp as opencodeMcp } from './opencode/mcp'
 import { personalisation as opencode } from './opencode/personalisation'
 import { mcp as piMcp } from './pi/mcp'
@@ -58,9 +64,29 @@ export interface HarnessMcp {
 export async function loadMcpAdapters(): Promise<HarnessMcp[]> {
   const config = await loadAdaptersConfig()
   return Object.entries(config)
-    .filter(([name, cfg]) => cfg.mcp != null && MCP[name])
+    .filter(([, cfg]) => cfg.mcp != null)
     .map(([name, cfg]) => ({
-      adapter: MCP[name](cfg.mcp!),
+      adapter: mcpAdapter(name, cfg)(cfg.mcp!),
       enable: cfg.mcp!.enable ?? [],
     }))
+}
+
+function mcpAdapter(name: string, cfg: HarnessConfig) {
+  const found = MCP[cfg.adapter]
+  if (found) return found
+  throw new Error(
+    `${configWhere(ADAPTERS_YML)}: ${name} mcp: adapter \`${cfg.adapter}\` cannot pin MCP servers`,
+  )
+}
+
+const SKILL_MOUNTS: Record<string, (file: string) => SkillMountAdapter> = {
+  hermes: hermesSkills,
+}
+
+/** `adapter`'s mount for one config file, if the adapter mounts skills. */
+export function skillMountAdapter(
+  adapter: string,
+  file: string,
+): SkillMountAdapter | undefined {
+  return SKILL_MOUNTS[adapter]?.(file)
 }

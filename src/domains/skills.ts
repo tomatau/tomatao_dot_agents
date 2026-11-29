@@ -1,7 +1,9 @@
 import { readdir, stat } from 'node:fs/promises'
 import { join } from 'node:path'
+import type { SkillMountAdapter } from '../adapters/types'
 import type { Link, LinkState } from '../lib/links'
 import type { AdaptersConfig, HarnessLinks } from '../settings/adapters'
+import { skillMountAdapter } from '../adapters/index'
 import { checkLinks } from '../lib/links'
 import { stripTrailingSlash } from '../lib/path'
 import { loadAdaptersConfig, loadDeclaredHarnesses } from '../settings/adapters'
@@ -15,6 +17,43 @@ export function skillLinks(config: AdaptersConfig): HarnessLinks {
     Object.entries(config)
       .filter(([, c]) => Array.isArray(c.skills))
       .map(([harness, c]) => [harness, c.skills as HarnessLinks[string]]),
+  )
+}
+
+/** A harness config file that must mount one linked skill directory. */
+export interface SkillMount {
+  harness: string
+  adapter: SkillMountAdapter
+  file: string
+  dir: string
+}
+
+function mountAdapter(
+  harness: string,
+  { adapter, file }: { adapter: string; file: string },
+): SkillMountAdapter {
+  const found = skillMountAdapter(adapter, file)
+  if (found) return found
+  throw new Error(
+    `${configWhere(ADAPTERS_YML)}: ${harness} skills: adapter \`${adapter}\` cannot mount skills`,
+  )
+}
+
+/** One mount for each link that names a config file in `mount:`. */
+export function skillMounts(config: AdaptersConfig): SkillMount[] {
+  return Object.entries(config).flatMap(([harness, c]) =>
+    (Array.isArray(c.skills) ? c.skills : []).flatMap(({ dest, mount }) =>
+      mount
+        ? [
+            {
+              harness,
+              adapter: mountAdapter(harness, { adapter: c.adapter, file: mount }),
+              file: mount,
+              dir: stripTrailingSlash(dest),
+            },
+          ]
+        : [],
+    ),
   )
 }
 
@@ -160,4 +199,9 @@ export async function linkSkills(): Promise<void> {
     planned,
     ownedRoot: REPO,
   })
+
+  // Only once the links exist, so a harness never mounts an empty directory.
+  for (const { adapter, file, dir } of skillMounts(enabled)) {
+    console.log(`${(await adapter.apply(dir)).padEnd(13)}${file}`)
+  }
 }

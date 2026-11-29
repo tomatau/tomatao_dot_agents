@@ -16,6 +16,7 @@ import {
   planSkillLinks,
   reconcileSkillLinks,
   skillLinks,
+  skillMounts,
 } from './skills'
 
 test('links around a skill another tool installed, leaving it in place', async () => {
@@ -98,6 +99,41 @@ describe('a harness that takes only some skills', () => {
   test('rejects a skill that skills/ does not hold', () => {
     expect(() => planFor(['code-review'])).toThrow(
       'config/adapters[.local].yml: hermes-coder skills: no skill `code-review` in skills/',
+    )
+  })
+})
+
+describe('a harness that mounts its skills', () => {
+  const mountsFor = (adapter: string) =>
+    skillMounts(
+      parseAdaptersConfig({
+        'hermes-coder': {
+          adapter,
+          skills: [
+            {
+              dest: '/profile/agents-skills/',
+              target: '/repo/skills',
+              mount: '/profile/config.yaml',
+            },
+          ],
+        },
+      }),
+    )
+
+  test('names the file that mounts each linked directory', () => {
+    const [mount] = mountsFor('hermes')
+
+    expect(mount.adapter.name).toBe('hermes')
+    expect(mount).toMatchObject({
+      harness: 'hermes-coder',
+      file: '/profile/config.yaml',
+      dir: '/profile/agents-skills',
+    })
+  })
+
+  test('rejects an adapter that cannot mount skills', () => {
+    expect(() => mountsFor('claude')).toThrow(
+      'config/adapters[.local].yml: hermes-coder skills: adapter `claude` cannot mount skills',
     )
   })
 })

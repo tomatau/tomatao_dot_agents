@@ -7,6 +7,7 @@ import {
   listSkills,
   planSkillLinks,
   skillLinks,
+  skillMounts,
 } from '../skills'
 
 export async function skillSourceRows(): Promise<Row[]> {
@@ -32,6 +33,16 @@ export async function skillLinkRows(): Promise<Row[]> {
     }
   }
   return rows
+}
+
+export async function skillMountRows(): Promise<Row[]> {
+  return Promise.all(
+    skillMounts(await loadAdaptersConfig()).map(async m => ({
+      name: m.harness,
+      state: await m.adapter.verify(m.dir),
+      detail: displayPath(m.file),
+    })),
+  )
 }
 
 export function nativeSection(harnesses: string[]): Section {

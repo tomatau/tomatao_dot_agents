@@ -9,9 +9,15 @@ import { MCP_KEYS, parseMcpConfig } from './mcp'
 import { ADAPTERS_YML, configWhere, readConfigYaml, resolvePath } from './yaml'
 
 const WHERE = configWhere(ADAPTERS_YML)
-const HARNESS_KEYS = ['enabled', 'personalisation', 'skills', 'mcp']
+const HARNESS_KEYS = [
+  'adapter',
+  'enabled',
+  'personalisation',
+  'skills',
+  'mcp',
+]
 const LINK_KEYS = ['dest', 'target']
-const SKILL_LINK_KEYS = [...LINK_KEYS, 'only']
+const SKILL_LINK_KEYS = [...LINK_KEYS, 'only', 'mount']
 
 export interface AdapterLink {
   dest: string
@@ -21,6 +27,8 @@ export interface AdapterLink {
 /** A link to mirror `skills/` through, narrowed to `only` the skills it names. */
 export interface SkillLink extends AdapterLink {
   only?: string[]
+  /** A harness config file that must mount `dest`, for a harness that reads skills there. */
+  mount?: string
 }
 
 /** `harness -> link list`, the shape the skill-link planner works over. */
@@ -28,6 +36,8 @@ export type HarnessLinks = Record<string, SkillLink[]>
 
 /** One harness's slice of `config/adapters.yml`. */
 export interface HarnessConfig {
+  /** The adapter that serves this entry: its own name unless it says otherwise. */
+  adapter: string
   /** False when this machine does not use the harness, so nothing is wired for it. */
   enabled?: boolean
   personalisation?: AdapterLink[]
@@ -66,7 +76,11 @@ function parseSkills(where: string, value: unknown): HarnessConfig['skills'] {
     const raw = asRecordOf(at, entry, SKILL_LINK_KEYS)
     const only =
       raw.only === undefined ? undefined : stringArray(at, raw, 'only')
-    return { ...parseLink(at, raw), only }
+    const mount =
+      raw.mount === undefined
+        ? undefined
+        : resolvePath(requireString(at, raw, 'mount'))
+    return { ...parseLink(at, raw), only, mount }
   })
 }
 
@@ -82,6 +96,8 @@ function parseHarness(name: string, value: unknown): HarnessConfig {
   const where = `${WHERE}: ${name}`
   const raw = asRecordOf(where, value, HARNESS_KEYS)
   return {
+    adapter:
+      raw.adapter === undefined ? name : requireString(where, raw, 'adapter'),
     enabled: parseEnabled(where, raw.enabled),
     personalisation:
       raw.personalisation === undefined

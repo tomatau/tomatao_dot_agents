@@ -21,7 +21,12 @@ import {
 } from './personalisation'
 import { retiredLinkRows } from './retired'
 import { searchIndexRows } from './search'
-import { nativeSection, skillLinkRows, skillSourceRows } from './skills'
+import {
+  nativeSection,
+  skillLinkRows,
+  skillMountRows,
+  skillSourceRows,
+} from './skills'
 import { vaultRows } from './vault'
 
 // Doctor must report on broken wiring, never crash because of it.
@@ -85,6 +90,7 @@ export async function collectSections(sources: McpSources): Promise<Section[]> {
       // skills: source dir → link into the harness, or read where it lies
       await section('skill sources', skillSourceRows),
       await section('skill links', skillLinkRows),
+      await section('skill mounts', skillMountRows),
       nativeSection(nativeSkillHarnesses(await loadAdaptersConfig())),
 
       // links the repo used to own: `just sync` retires these

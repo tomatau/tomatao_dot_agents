@@ -35,11 +35,12 @@ and sync skip the vault-fed steps and set everything else up.
 ## Hermes profiles
 
 Hermes runs one profile per role, each with its own home and its own skills.
-So each profile is its own entry, `hermes-<profile>`, declared in
-`config/adapters.local.yml`. Its skill links name the skills they take in
-`only:`. They land in a directory the profile mounts through
-`skills.external_dirs`, not in its native `skills/`, because the Hermes curator
+So each profile is its own entry, `hermes-<profile>` with `adapter: hermes`,
+declared in `config/adapters.local.yml`. Its skill links name the skills they
+take in `only:`. They land in a sibling of the profile's native `skills/`, which
+`mount:` adds to the profile's `skills.external_dirs`, because the Hermes curator
 treats mounted skills as read-only and so will not rewrite them through the links.
+A profile whose config does not exist yet is reported, never created.
 
 ## Run setup
 
