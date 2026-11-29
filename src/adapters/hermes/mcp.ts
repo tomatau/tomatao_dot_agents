@@ -1,6 +1,6 @@
 import type { McpServer, McpTransport } from '../../lib/mcp'
 import type { McpConfig } from '../../settings/mcp'
-import type { McpAdapter, McpRow } from '../types'
+import type { AdapterLabel, McpAdapter, McpRow } from '../types'
 import {
   plainEntry,
   plainTransport,
@@ -29,9 +29,8 @@ function identityOf(transport: McpTransport, tools?: string[]): string {
   return `${transportIdentity(transport)}${limit}`
 }
 
-/** `entry` names the rows, as profiles share this adapter. */
-export function mcp(cfg: McpConfig, entry: string): McpAdapter {
-  const file = mcpTarget(entry, cfg, 'file')
+export function mcp(cfg: McpConfig, { label }: AdapterLabel): McpAdapter {
+  const file = mcpTarget(label, cfg, 'file')
 
   // Only reached past the `exists()` gate below, so the file is there.
   const profile = async () => (await readProfile(file))!
@@ -47,7 +46,7 @@ export function mcp(cfg: McpConfig, entry: string): McpAdapter {
   }
 
   const servers = cliMcpAdapter({
-    name: entry,
+    name: label,
 
     async list() {
       const found = new Map<string, string>()
@@ -70,12 +69,12 @@ export function mcp(cfg: McpConfig, entry: string): McpAdapter {
 
   // A profile not created yet is reported, never created.
   const absent = (): McpRow[] => [
-    { name: entry, server: '', state: 'no-config', detail: file },
+    { name: label, server: '', state: 'no-config', detail: file },
   ]
   const exists = async () => (await readProfile(file)) !== undefined
 
   return {
-    name: entry,
+    name: label,
     apply: async (desired, managed) =>
       (await exists()) ? servers.apply(desired, managed) : absent(),
     verify: async (desired, managed) =>

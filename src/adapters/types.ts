@@ -37,6 +37,12 @@ export interface McpRow {
   detail: string
 }
 
+/** How an adapter names its rows and errors; it never changes what is written. */
+export interface AdapterLabel {
+  /** The `config/adapters.yml` item the adapter serves. */
+  label: string
+}
+
 /**
  * Converges one harness's MCP config. `managed` names every server this repo
  * owns; anything pinned outside that set is the user's and is left alone.

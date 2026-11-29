@@ -1,6 +1,6 @@
 import type { McpTransport, McpServer } from '../../lib/mcp'
 import type { McpConfig } from '../../settings/mcp'
-import type { McpAdapter } from '../types'
+import type { AdapterLabel, McpAdapter } from '../types'
 import { transportIdentity } from '../../lib/mcp'
 import { mcpTarget } from '../../settings/mcp'
 import { cliMcpAdapter } from '../mcp-cli'
@@ -26,12 +26,12 @@ export const parseListLine = (
   return command ? [name, { kind: 'stdio', command, args }] : undefined
 }
 
-export function mcp(cfg: McpConfig): McpAdapter {
-  const scope = mcpTarget('claude', cfg, 'scope')
+export function mcp(cfg: McpConfig, { label }: AdapterLabel): McpAdapter {
+  const scope = mcpTarget(label, cfg, 'scope')
   const run = (args: string[]) => Bun.$`claude mcp ${args}`.quiet().nothrow()
 
   return cliMcpAdapter({
-    name: 'claude',
+    name: label,
 
     async list() {
       const out = (await run(['list'])).stdout.toString()

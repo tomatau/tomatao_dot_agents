@@ -1,6 +1,6 @@
 import type { McpTransport, McpServer } from '../../lib/mcp'
 import type { McpConfig } from '../../settings/mcp'
-import type { McpAdapter } from '../types'
+import type { AdapterLabel, McpAdapter } from '../types'
 import { transportIdentity } from '../../lib/mcp'
 import { mcpTarget } from '../../settings/mcp'
 import { cliMcpAdapter } from '../mcp-cli'
@@ -13,13 +13,13 @@ interface CodexServer {
 // Codex owns its MCP config through the `codex mcp` CLI (writes <CODEX_HOME>/config.toml).
 // `home` from adapters.yml always pins CODEX_HOME: trusting an inherited one is
 // the hazard this field exists to prevent (this repo injects an isolated auth dir).
-export function mcp(cfg: McpConfig): McpAdapter {
-  const env = { ...process.env, CODEX_HOME: mcpTarget('codex', cfg, 'home') }
+export function mcp(cfg: McpConfig, { label }: AdapterLabel): McpAdapter {
+  const env = { ...process.env, CODEX_HOME: mcpTarget(label, cfg, 'home') }
   const run = (args: string[]) =>
     Bun.$`codex mcp ${args}`.quiet().nothrow().env(env)
 
   return cliMcpAdapter({
-    name: 'codex',
+    name: label,
 
     async list() {
       const out = (await run(['list', '--json'])).stdout.toString()

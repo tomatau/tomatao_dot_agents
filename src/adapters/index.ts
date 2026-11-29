@@ -1,5 +1,6 @@
 import type { HarnessConfig } from '../settings/adapters'
 import type {
+  AdapterLabel,
   McpAdapter,
   PersonalisationAdapter,
   SkillMountAdapter,
@@ -43,7 +44,7 @@ export async function loadPersonalisationAdapters(): Promise<
 
 const MCP: Record<
   string,
-  (cfg: NonNullable<HarnessConfig['mcp']>, entry: string) => McpAdapter
+  (cfg: NonNullable<HarnessConfig['mcp']>, label: AdapterLabel) => McpAdapter
 > = {
   antigravity: antigravityMcp,
   claude: claudeMcp,
@@ -68,7 +69,7 @@ export async function loadMcpAdapters(): Promise<HarnessMcp[]> {
   return Object.entries(config)
     .filter(([, cfg]) => cfg.mcp != null)
     .map(([name, cfg]) => ({
-      adapter: mcpAdapter(name, cfg)(cfg.mcp!, name),
+      adapter: mcpAdapter(name, cfg)(cfg.mcp!, { label: name }),
       enable: cfg.mcp!.enable ?? [],
     }))
 }

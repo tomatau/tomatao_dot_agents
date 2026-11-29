@@ -92,12 +92,30 @@ function parseEnabled(where: string, value: unknown): boolean | undefined {
   return value
 }
 
+/**
+ * An item's adapter, which its name must contain, so the name says which
+ * harness it wires (`hermes-coder` for `hermes`) and its rows never mislead.
+ */
+function parseAdapter(
+  where: string,
+  name: string,
+  raw: Record<string, unknown>,
+): string {
+  if (raw.adapter === undefined) return name
+  const adapter = requireString(where, raw, 'adapter')
+  if (!name.includes(adapter)) {
+    throw new Error(
+      `${where}: the name must contain its adapter \`${adapter}\``,
+    )
+  }
+  return adapter
+}
+
 function parseHarness(name: string, value: unknown): HarnessConfig {
   const where = `${WHERE}: ${name}`
   const raw = asRecordOf(where, value, HARNESS_KEYS)
   return {
-    adapter:
-      raw.adapter === undefined ? name : requireString(where, raw, 'adapter'),
+    adapter: parseAdapter(where, name, raw),
     enabled: parseEnabled(where, raw.enabled),
     personalisation:
       raw.personalisation === undefined

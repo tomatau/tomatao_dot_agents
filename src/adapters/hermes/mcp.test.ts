@@ -16,11 +16,11 @@ const local: McpServer = {
   transport: { kind: 'stdio', command: 'bun', args: ['bridge.ts'] },
 }
 const managed = new Set([remote.name, local.name])
-const ENTRY = 'hermes-coder'
+const LABEL = 'hermes-coder'
 
 let dir: string
 let file: string
-const adapter = () => mcp({ file }, ENTRY)
+const adapter = () => mcp({ file }, { label: LABEL })
 const servers = async () => parse(await readFile(file, 'utf8')).mcp_servers
 
 beforeEach(async () => {
@@ -60,8 +60,8 @@ describe('pinning servers in a Hermes profile', () => {
     await adapter().apply([remote], managed)
 
     expect(rows.map(r => [r.name, r.state])).toEqual([
-      [ENTRY, 'ok'],
-      [ENTRY, 'ok'],
+      [LABEL, 'ok'],
+      [LABEL, 'ok'],
     ])
     expect(Object.keys(await servers())).toEqual([remote.name])
   })
@@ -95,8 +95,8 @@ describe('pinning servers in a Hermes profile', () => {
   })
 
   test('names the entry when its config gives no file', () => {
-    expect(() => mcp({ scope: 'user' } as McpConfig, ENTRY)).toThrow(
-      `config/adapters[.local].yml: ${ENTRY} mcp needs \`file\``,
+    expect(() => mcp({ scope: 'user' } as McpConfig, { label: LABEL })).toThrow(
+      `config/adapters[.local].yml: ${LABEL} mcp needs \`file\``,
     )
   })
 })

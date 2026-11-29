@@ -1,16 +1,16 @@
 import type { McpTransport } from '../../lib/mcp'
 import type { McpConfig } from '../../settings/mcp'
-import type { McpAdapter } from '../types'
+import type { AdapterLabel, McpAdapter } from '../types'
 import { mcpTarget } from '../../settings/mcp'
 import { jsonMcpAdapter } from '../json-mcp'
 
 // `opencode mcp add` can create entries but there is no `remove`, so we converge
 // `~/.config/opencode/opencode.jsonc` directly. It splits remote/local by `type`,
 // and a local server's command and args share one array.
-export function mcp(cfg: McpConfig): McpAdapter {
+export function mcp(cfg: McpConfig, { label }: AdapterLabel): McpAdapter {
   return jsonMcpAdapter({
-    name: 'opencode',
-    file: mcpTarget('opencode', cfg, 'file'),
+    name: label,
+    file: mcpTarget(label, cfg, 'file'),
     key: ['mcp'],
     entry: s =>
       s.transport.kind === 'http'
