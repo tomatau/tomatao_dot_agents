@@ -40,6 +40,7 @@ declared in `config/adapters.local.yml`. Its skill links name the skills they
 take in `only:`. They land in a sibling of the profile's native `skills/`, which
 `mount:` adds to the profile's `skills.external_dirs`, because the Hermes curator
 treats mounted skills as read-only and so will not rewrite them through the links.
+Its `mcp: file:` names the same `config.yaml`, whose `mcp_servers` it pins.
 A profile whose config does not exist yet is reported, never created.
 
 ## Run setup

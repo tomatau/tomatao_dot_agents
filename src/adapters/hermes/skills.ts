@@ -1,26 +1,11 @@
-import { readFile, writeFile } from 'node:fs/promises'
 import type { Document, YAMLSeq } from 'yaml'
 import type { SkillMountAdapter } from '../types'
-import { isSeq, parseDocument } from 'yaml'
-
-const EXTERNAL_DIRS = ['skills', 'external_dirs']
-// 0 never folds a long line, so only the added entries show in a diff.
-const KEEP_LINES = { lineWidth: 0 }
+import { isSeq } from 'yaml'
+import { readProfile, writeProfile } from './profile'
 
 // A Hermes profile mounts read-only skill directories from
-// `skills.external_dirs` in its `config.yaml`. The file may be tracked in
-// another repository, so it is edited in place: comments and order survive.
-async function readProfile(file: string): Promise<Document | undefined> {
-  let text: string
-  try {
-    text = await readFile(file, 'utf8')
-  } catch {
-    return undefined
-  }
-  const doc = parseDocument(text)
-  if (doc.errors.length) throw new Error(`${file}: not valid YAML`)
-  return doc
-}
+// `skills.external_dirs` in its `config.yaml`.
+const EXTERNAL_DIRS = ['skills', 'external_dirs']
 
 function mountedList(file: string, doc: Document): YAMLSeq | undefined {
   const mounted = doc.getIn(EXTERNAL_DIRS)
@@ -43,7 +28,7 @@ export function skills(file: string): SkillMountAdapter {
       const list = mountedList(file, doc)
       if (list) list.add(dir)
       else doc.setIn(EXTERNAL_DIRS, doc.createNode([dir]))
-      await writeFile(file, doc.toString(KEEP_LINES))
+      await writeProfile(file, doc)
       return 'added'
     },
 

@@ -26,6 +26,8 @@ export type McpState =
   | 'missing'
   | 'wrong-url'
   | 'conflict'
+  /** A harness config file that does not exist, which is never created. */
+  | 'no-config'
 
 export interface McpRow {
   name: string

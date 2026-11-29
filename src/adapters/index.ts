@@ -14,6 +14,7 @@ import { mcp as codexMcp } from './codex/mcp'
 import { personalisation as codex } from './codex/personalisation'
 import { mcp as cursorMcp } from './cursor/mcp'
 import { personalisation as cursor } from './cursor/personalisation'
+import { mcp as hermesMcp } from './hermes/mcp'
 import { skills as hermesSkills } from './hermes/skills'
 import { mcp as opencodeMcp } from './opencode/mcp'
 import { personalisation as opencode } from './opencode/personalisation'
@@ -42,7 +43,7 @@ export async function loadPersonalisationAdapters(): Promise<
 
 const MCP: Record<
   string,
-  (cfg: NonNullable<HarnessConfig['mcp']>) => McpAdapter
+  (cfg: NonNullable<HarnessConfig['mcp']>, entry: string) => McpAdapter
 > = {
   antigravity: antigravityMcp,
   claude: claudeMcp,
@@ -50,6 +51,7 @@ const MCP: Record<
   opencode: opencodeMcp,
   zed: zedMcp,
   cursor: cursorMcp,
+  hermes: hermesMcp,
   warp: warpMcp,
   pi: piMcp,
 }
@@ -66,7 +68,7 @@ export async function loadMcpAdapters(): Promise<HarnessMcp[]> {
   return Object.entries(config)
     .filter(([, cfg]) => cfg.mcp != null)
     .map(([name, cfg]) => ({
-      adapter: mcpAdapter(name, cfg)(cfg.mcp!),
+      adapter: mcpAdapter(name, cfg)(cfg.mcp!, name),
       enable: cfg.mcp!.enable ?? [],
     }))
 }

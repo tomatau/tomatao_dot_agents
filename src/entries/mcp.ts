@@ -22,6 +22,8 @@ if (harnesses.length === 0) {
 console.log(
   `${dryRun ? 'verifying' : 'applying'} ${managed.size} managed server(s)\n`,
 )
+// Entry names vary in length, so the column fits the longest.
+const nameWidth = Math.max(...harnesses.map(h => h.adapter.name.length)) + 1
 let failures = 0
 for (const { adapter, enable } of harnesses) {
   const desired = serversFor(sources, enable)
@@ -31,7 +33,7 @@ for (const { adapter, enable } of harnesses) {
   for (const r of rows) {
     if (r.state === 'missing' || r.state === 'wrong-url') failures++
     console.log(
-      `${r.name.padEnd(9)}${r.state.padEnd(10)}${r.server.padEnd(24)}${r.detail}`,
+      `${r.name.padEnd(nameWidth)}${r.state.padEnd(10)}${r.server.padEnd(24)}${r.detail}`,
     )
   }
 }
