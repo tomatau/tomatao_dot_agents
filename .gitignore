@@ -16,6 +16,7 @@ personalisation/*
 skills/*
 !skills/a11y-specs/
 !skills/code-quality-standard/
+!skills/codebase-consistency/
 !skills/requirements-traceability/
 !skills/teach-me-code/
 !skills/test-strategy/
