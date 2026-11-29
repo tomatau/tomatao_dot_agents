@@ -6,6 +6,7 @@ import { checkLinks } from '../lib/links'
 import { stripTrailingSlash } from '../lib/path'
 import { loadAdaptersConfig, loadDeclaredHarnesses } from '../settings/adapters'
 import { REPO, SKILLS_DIR } from '../settings/paths'
+import { ADAPTERS_YML, configWhere } from '../settings/yaml'
 import { skillDestinations, reconcileLinks } from './reconcile'
 
 /** Harnesses that mirror `skills/`, mapped to their base link. */
@@ -35,13 +36,33 @@ export function planSkillLinks({
     Object.entries(config).map(([harness, baseLinks]) => [
       harness,
       baseLinks.flatMap(base =>
-        skills.map(skill => ({
+        chosenSkills({ harness, only: base.only, skills }).map(skill => ({
           dest: join(stripTrailingSlash(base.dest), skill),
           target: join(stripTrailingSlash(base.target), skill),
         })),
       ),
     ]),
   )
+}
+
+/** The skills a base link takes; naming one `skills/` lacks is a fault. */
+function chosenSkills({
+  harness,
+  only,
+  skills,
+}: {
+  harness: string
+  only?: string[]
+  skills: string[]
+}): string[] {
+  if (!only) return skills
+  const absent = only.find(name => !skills.includes(name))
+  if (absent) {
+    throw new Error(
+      `${configWhere(ADAPTERS_YML)}: ${harness} skills: no skill \`${absent}\` in skills/`,
+    )
+  }
+  return only
 }
 
 export async function listSkills(root = SKILLS_DIR): Promise<string[]> {

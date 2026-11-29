@@ -32,6 +32,15 @@ A vault sits somewhere different on each machine, so its `dir` belongs in
 `config/vault.local.yml`. A machine that sets no `dir` has no vault: bootstrap
 and sync skip the vault-fed steps and set everything else up.
 
+## Hermes profiles
+
+Hermes runs one profile per role, each with its own home and its own skills.
+So each profile is its own entry, `hermes-<profile>`, declared in
+`config/adapters.local.yml`. Its skill links name the skills they take in
+`only:`. They land in a directory the profile mounts through
+`skills.external_dirs`, not in its native `skills/`, because the Hermes curator
+treats mounted skills as read-only and so will not rewrite them through the links.
+
 ## Run setup
 
 ```sh

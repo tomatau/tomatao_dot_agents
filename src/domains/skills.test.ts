@@ -1,4 +1,4 @@
-import { expect, spyOn, test } from 'bun:test'
+import { describe, expect, spyOn, test } from 'bun:test'
 import {
   mkdir,
   mkdtemp,
@@ -9,7 +9,14 @@ import {
 } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { checkSkillLinks, listSkills, reconcileSkillLinks } from './skills'
+import { parseAdaptersConfig } from '../settings/adapters'
+import {
+  checkSkillLinks,
+  listSkills,
+  planSkillLinks,
+  reconcileSkillLinks,
+  skillLinks,
+} from './skills'
 
 test('links around a skill another tool installed, leaving it in place', async () => {
   const root = await mkdtemp(join(tmpdir(), 'skill-links-'))
@@ -59,4 +66,38 @@ test('discovers skill directories through symlink chains', async () => {
   } finally {
     await rm(root, { recursive: true, force: true })
   }
+})
+
+describe('a harness that takes only some skills', () => {
+  const base = { dest: '/harness/skills', target: '/repo/skills' }
+  const planFor = (only: string[]) =>
+    planSkillLinks({
+      config: skillLinks(
+        parseAdaptersConfig({
+          'hermes-coder': { skills: [{ ...base, only }] },
+        }),
+      ),
+      skills: ['a11y-specs', 'rex', 'testing-standard'],
+    })
+
+  test('links only the skills it names', () => {
+    expect(planFor(['a11y-specs', 'testing-standard'])).toEqual({
+      'hermes-coder': [
+        {
+          dest: '/harness/skills/a11y-specs',
+          target: '/repo/skills/a11y-specs',
+        },
+        {
+          dest: '/harness/skills/testing-standard',
+          target: '/repo/skills/testing-standard',
+        },
+      ],
+    })
+  })
+
+  test('rejects a skill that skills/ does not hold', () => {
+    expect(() => planFor(['code-review'])).toThrow(
+      'config/adapters[.local].yml: hermes-coder skills: no skill `code-review` in skills/',
+    )
+  })
 })

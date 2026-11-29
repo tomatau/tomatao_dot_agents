@@ -1,18 +1,30 @@
 import type { McpConfig } from './mcp'
-import { asRecord, asRecordOf, requireString } from '../lib/parse'
+import {
+  asRecord,
+  asRecordOf,
+  requireString,
+  stringArray,
+} from '../lib/parse'
 import { MCP_KEYS, parseMcpConfig } from './mcp'
 import { ADAPTERS_YML, configWhere, readConfigYaml, resolvePath } from './yaml'
 
 const WHERE = configWhere(ADAPTERS_YML)
 const HARNESS_KEYS = ['enabled', 'personalisation', 'skills', 'mcp']
+const LINK_KEYS = ['dest', 'target']
+const SKILL_LINK_KEYS = [...LINK_KEYS, 'only']
 
 export interface AdapterLink {
   dest: string
   target: string
 }
 
+/** A link to mirror `skills/` through, narrowed to `only` the skills it names. */
+export interface SkillLink extends AdapterLink {
+  only?: string[]
+}
+
 /** `harness -> link list`, the shape the skill-link planner works over. */
-export type HarnessLinks = Record<string, AdapterLink[]>
+export type HarnessLinks = Record<string, SkillLink[]>
 
 /** One harness's slice of `config/adapters.yml`. */
 export interface HarnessConfig {
@@ -20,29 +32,42 @@ export interface HarnessConfig {
   enabled?: boolean
   personalisation?: AdapterLink[]
   /** Links to mirror `skills/` into, or `"native"` when the harness finds them itself. */
-  skills?: AdapterLink[] | 'native'
+  skills?: SkillLink[] | 'native'
   mcp?: McpConfig
 }
 
 export type AdaptersConfig = Record<string, HarnessConfig>
 
-function parseLinks(where: string, value: unknown): AdapterLink[] {
+function linkEntries(where: string, value: unknown): unknown[] {
   if (!Array.isArray(value))
     throw new Error(`${where}: expected a list of links`)
-  return value.map((entry, i) => {
+  return value
+}
+
+function parseLink(at: string, raw: Record<string, unknown>): AdapterLink {
+  return {
+    dest: resolvePath(requireString(at, raw, 'dest')),
+    target: resolvePath(requireString(at, raw, 'target')),
+  }
+}
+
+function parseLinks(where: string, value: unknown): AdapterLink[] {
+  return linkEntries(where, value).map((entry, i) => {
     const at = `${where}: link ${i + 1}`
-    const raw = asRecordOf(at, entry, ['dest', 'target'])
-    return {
-      dest: resolvePath(requireString(at, raw, 'dest')),
-      target: resolvePath(requireString(at, raw, 'target')),
-    }
+    return parseLink(at, asRecordOf(at, entry, LINK_KEYS))
   })
 }
 
 function parseSkills(where: string, value: unknown): HarnessConfig['skills'] {
   if (value === undefined) return undefined
   if (value === 'native') return 'native'
-  return parseLinks(`${where} skills`, value)
+  return linkEntries(`${where} skills`, value).map((entry, i) => {
+    const at = `${where} skills: link ${i + 1}`
+    const raw = asRecordOf(at, entry, SKILL_LINK_KEYS)
+    const only =
+      raw.only === undefined ? undefined : stringArray(at, raw, 'only')
+    return { ...parseLink(at, raw), only }
+  })
 }
 
 function parseEnabled(where: string, value: unknown): boolean | undefined {
