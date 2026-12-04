@@ -1,0 +1,22 @@
+name = "Respan Gateway"
+type = "cli"
+
+[platform.macos]
+archive-prefix = "respan-gateway-v{version}-{arch}-apple-darwin"
+download-file = "respan-gateway-v{version}-{arch}-apple-darwin.tar.gz"
+checksum-file = "SHA256SUMS"
+exe-path = "respan-gateway"
+
+[platform.linux]
+archive-prefix = "respan-gateway-v{version}-{arch}-unknown-linux-gnu"
+download-file = "respan-gateway-v{version}-{arch}-unknown-linux-gnu.tar.gz"
+checksum-file = "SHA256SUMS"
+exe-path = "respan-gateway"
+
+[install]
+arch = { aarch64 = "aarch64", x86_64 = "x86_64" }
+download-url = "https://github.com/respanai/respan-gateway/releases/download/v{version}/{download_file}"
+checksum-url = "https://github.com/respanai/respan-gateway/releases/download/v{version}/{checksum_file}"
+
+[resolve]
+git-url = "https://github.com/respanai/respan-gateway"

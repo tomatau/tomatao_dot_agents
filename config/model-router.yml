@@ -1,0 +1,82 @@
+# The model router: providers and their models, sorted into tiers by cost,
+# assembled into routes. `just model-router render` writes
+# model-router/gateway.toml from this file. A machine adjusts it in
+# model-router.local.yml.
+#
+# A provider is a `vendor` the gateway knows, or an OpenAI-compatible
+# `baseUrl`; `keyEnv` names its key in model-router/env.local.
+#
+# Scores are the Artificial Analysis Intelligence Index at medium effort where
+# a model has effort levels; `estimated: true` marks a guess from other
+# benchmarks. Prices are $ per million tokens, OpenRouter's as a reference; a
+# model with no price is free.
+#
+# A model's tier is the first whose limit its blended price is within. A
+# route takes the models whose score falls in its band, walks its tiers in
+# order, and within a tier orders by score, then provider, then model order.
+
+listen: 127.0.0.1:8742
+
+# Agent work reads far more than it writes: blend 10 input to 1 output.
+blend: { input: 10, output: 1 }
+
+# Each tier's highest blended price, cheapest first.
+tiers:
+  free: 0
+  cheap: 1.25
+  premium: 3
+
+bands:
+  tiny: [0, 15]
+  low: [15, 25]
+  mid: [25, 40]
+  high: [40, 100]
+
+providers:
+  openrouter:
+    vendor: openrouter
+    keyEnv: OPENROUTER_API_KEY
+    models:
+      - { model: baidu/ernie-5.5-flash-preview:free, score: 31.3 }
+      - { model: nvidia/nemotron-3.5-super-vl:free, score: 13.6 }
+      - { model: nvidia/nemotron-3-ultra-550b-a55b:free, score: 11.8 }
+      - { model: nvidia/nemotron-3.5-lightning:free, score: 5.5 }
+      - { model: google/gemma-4-31b-it:free, score: 4.4 }
+      - { model: stepfun/step-5, score: 40.4, price: { in: 1.00, out: 2.70 } }
+  nvidia:
+    baseUrl: https://integrate.api.nvidia.com/v1
+    keyEnv: NVIDIA_API_KEY
+    models:
+      - { model: stepfun-ai/step-5-preview, score: 40.4 }
+      - { model: poolside/laguna-xs-2.1, score: 22, estimated: true }
+      - { model: nvidia/nemotron-3.5-super-vl-120b-a12b, score: 13.6 }
+      - { model: nvidia/nemotron-3-ultra-550b-a55b, score: 11.8 }
+      - { model: nvidia/nemotron-3.5-lightning-30b-a3b, score: 5.5 }
+  cheaperinference:
+    baseUrl: https://api.cheaperinference.com/v1
+    keyEnv: CHEAPERINFERENCE_API_KEY
+    models:
+      - { model: nemotron-3.5-lightning-free, score: 5.5 }
+      - { model: minimax-m4, score: 46.7, price: { in: 0.80, out: 3.10 } }
+      - { model: kimi-k3.1-pro, score: 46.6, price: { in: 0.25, out: 8.80 } }
+      - { model: qwen4-max, score: 42.8, price: { in: 1.42, out: 4.27 } }
+      - { model: glm-5.4, score: 41.7, price: { in: 1.40, out: 4.40 } }
+      - { model: gemini-4-hydrogen, score: 41.1, price: { in: 1.50, out: 7.50 } }
+      - { model: muse-spark-1.3, score: 38, estimated: true, price: { in: 1.25, out: 4.25 } }
+      - { model: glm-5.3, score: 36, estimated: true, price: { in: 0.07, out: 1.40 } }
+      - { model: grok-4.7, score: 35.2, price: { in: 2.00, out: 6.00 } }
+      - { model: deepseek-v4.1-flash, score: 28, estimated: true, price: { in: 0.05, out: 0.48 } }
+      - { model: qwen4-35b-a3b, score: 24.7, price: { in: 0.06, out: 0.36 } }
+  typesafe:
+    vendor: typesafe
+    keyEnv: TYPESAFE_API_KEY
+
+routes:
+  thrifty-tiny: { band: tiny, tiers: [free] }
+  thrifty-low: { band: low, tiers: [free, cheap] }
+  thrifty-mid: { band: mid, tiers: [free, cheap, premium] }
+  thrifty-high: { band: high, tiers: [free, cheap, premium] }
+
+# Routes naming their targets outright, outside the bands.
+pinned:
+  decide: [typesafe/jev-1.13.0]

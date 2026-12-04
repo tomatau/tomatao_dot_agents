@@ -57,3 +57,7 @@ mcp *args:
 [group('services')]
 hindsight *args:
     bun src/entries/hindsight.ts {{args}}
+
+[group('services')]
+model-router *args:
+    bun src/entries/model-router.ts {{args}}

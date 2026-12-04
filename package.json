@@ -4,6 +4,7 @@
   "type": "module",
   "dependencies": {
     "jsonc-parser": "^3.3.1",
+    "valibot": "^1.6.0",
     "yaml": "^2.9.1"
   },
   "devDependencies": {

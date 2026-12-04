@@ -1,1 +1,5 @@
 bun = "1.3.13"
+respan-gateway = "0.3.0"
+
+[plugins]
+respan-gateway = "file://./model-router/proto-plugin.toml"

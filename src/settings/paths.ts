@@ -23,6 +23,10 @@ export const HINDSIGHT_LABEL = 'io.hindsight.api'
 export const HINDSIGHT_PLIST_NAME = `${HINDSIGHT_LABEL}.plist`
 export const HINDSIGHT_PLIST_REPO = join(HINDSIGHT_DIR, HINDSIGHT_PLIST_NAME)
 
+export const MODEL_ROUTER_DIR = join(REPO, 'model-router')
+/** Generated and gitignored: what the gateway reads. */
+export const MODEL_ROUTER_GATEWAY = join(MODEL_ROUTER_DIR, 'gateway.toml')
+
 export function hindsightInstalledPlist(): string {
   return join(homedir(), 'Library/LaunchAgents', HINDSIGHT_PLIST_NAME)
 }

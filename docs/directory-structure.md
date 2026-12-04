@@ -22,6 +22,7 @@ concern live in its topic doc ([personalisation](personalisation.md),
 │   └── entries/     # thin command entrypoints
 ├── docs/            # these documents
 ├── hindsight/       # memory service runtime files, machine-local
+├── model-router/    # model router launcher, keys, and rendered config
 └── fidx/            # search index databases, machine-local
 ```
 
@@ -52,7 +53,8 @@ Dependencies flow one way — `entries` → `adapters`/`domains` → `clients` �
 - **`settings/`** resolves the environment: where things live, what config says,
   which env var wins. It answers questions; it does not act on the answers.
 - **`domains/`** knows what a feature means. It works in its own vocabulary and
-  stays ignorant of any particular harness or file format.
+  stays ignorant of any particular harness, and of any file format that is not
+  strictly a property of the feature, such as a service's own generated config.
 - **`adapters/`** knows one harness's quirks and nothing else. Generic in,
   harness-shaped out — a domain's vocabulary appearing here is a design smell.
 - **Each domain carries a `README.md`** stating its concern and its boundaries —

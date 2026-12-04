@@ -1,6 +1,8 @@
 node_modules/
 hindsight/logs/
 hindsight/env.local
+model-router/env.local
+model-router/gateway.toml
 # A machine adjusts any config/<name>.yml in its own <name>.local.yml.
 config/*.local.yml
 hindsight/codex-home/

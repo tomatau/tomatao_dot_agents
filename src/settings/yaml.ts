@@ -10,6 +10,7 @@ export const ADAPTERS_YML = 'adapters.yml'
 export const HINDSIGHT_YML = 'hindsight.yml'
 export const VAULT_YML = 'vault.yml'
 export const SEARCH_YML = 'search.yml'
+export const MODEL_ROUTER_YML = 'model-router.yml'
 
 const YAML_INDENT = 2
 const SUFFIX = '.yml'
