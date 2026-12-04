@@ -24,6 +24,15 @@ export const HINDSIGHT_PLIST_NAME = `${HINDSIGHT_LABEL}.plist`
 export const HINDSIGHT_PLIST_REPO = join(HINDSIGHT_DIR, HINDSIGHT_PLIST_NAME)
 
 export const MODEL_ROUTER_DIR = join(REPO, 'model-router')
+export const MODEL_ROUTER_WRAPPER = join(MODEL_ROUTER_DIR, 'model-router.sh')
+export const MODEL_ROUTER_LOGS_DIR = join(MODEL_ROUTER_DIR, 'logs')
+export const MODEL_ROUTER_LOG_FILE = join(MODEL_ROUTER_LOGS_DIR, 'gateway.log')
+export const MODEL_ROUTER_LABEL = 'ai.respan.gateway'
+export const MODEL_ROUTER_PLIST_NAME = `${MODEL_ROUTER_LABEL}.plist`
+export const MODEL_ROUTER_PLIST_REPO = join(
+  MODEL_ROUTER_DIR,
+  MODEL_ROUTER_PLIST_NAME,
+)
 /** Generated and gitignored: what the gateway reads. */
 export const MODEL_ROUTER_GATEWAY = join(MODEL_ROUTER_DIR, 'gateway.toml')
 
