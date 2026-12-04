@@ -1,6 +1,7 @@
 import { join } from 'node:path'
 import { status } from '../clients/launchd'
 import {
+  health,
   install,
   restart,
   start,
@@ -36,7 +37,12 @@ switch (cmd) {
     await restart()
     break
   case 'status':
-    await status(HINDSIGHT_LABEL, HINDSIGHT_PLIST_REPO)
+    await status({
+      label: HINDSIGHT_LABEL,
+      plist: HINDSIGHT_PLIST_REPO,
+      installCommand: 'just hindsight install',
+      health,
+    })
     break
   case 'banks': {
     for (const b of await ensureBanks())

@@ -1,7 +1,8 @@
+import { unlink } from 'node:fs/promises'
 import { homedir } from 'node:os'
+import { join } from 'node:path'
+import { ensureLinks } from '../lib/links'
 import { run } from '../lib/shell'
-import { hindsightApiUrl, loadHindsightConfig } from '../settings/hindsight'
-import { hindsightInstalledPlist } from '../settings/paths'
 
 export async function bootout(label: string): Promise<void> {
   const uid = (await run(['id', '-u'])).stdout.trim()
@@ -36,18 +37,107 @@ export async function print(label: string): Promise<void> {
   process.exit(code)
 }
 
-export async function status(label: string, plist: string): Promise<void> {
+export interface LaunchAgent {
+  label: string
+  /** The one program launchd runs and keeps alive. */
+  program: string
+  logFile: string
+  workingDirectory: string
+  /** The PATH the program starts with. */
+  path: string
+}
+
+/** Where launchd looks for a person's agents. */
+export const installedPlist = (label: string): string =>
+  join(homedir(), 'Library/LaunchAgents', `${label}.plist`)
+
+/** A launch agent that starts at login and restarts whenever it exits. */
+export function launchAgentPlist(agent: LaunchAgent): string {
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>${agent.label}</string>
+  <key>ProgramArguments</key><array><string>${agent.program}</string></array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>StandardOutPath</key><string>${agent.logFile}</string>
+  <key>StandardErrorPath</key><string>${agent.logFile}</string>
+  <key>WorkingDirectory</key><string>${agent.workingDirectory}</string>
+  <key>EnvironmentVariables</key><dict>
+    <key>HOME</key><string>${homedir()}</string>
+    <key>PATH</key><string>${agent.path}</string>
+  </dict>
+</dict>
+</plist>
+`
+}
+
+/** Link the repo's plist into launchd's folder and start it. */
+export async function installAgent(
+  label: string,
+  plist: string,
+): Promise<void> {
+  const dest = installedPlist(label)
+  const [enforced] = await ensureLinks({ links: [{ dest, target: plist }] })
+  console.log(
+    `${enforced.result.padEnd(13)}${enforced.link.dest} -> ${enforced.link.target}`,
+  )
+  await bootstrap(label, dest)
+  console.log(`bootstrapped ${label} (RunAtLoad + KeepAlive)`)
+}
+
+export async function uninstallAgent(label: string): Promise<void> {
+  await bootout(label)
+  try {
+    await unlink(installedPlist(label))
+    console.log(`unlinked     ${installedPlist(label)}`)
+  } catch {}
+  console.log(`booted out   ${label}`)
+}
+
+export async function startAgent(label: string): Promise<void> {
+  await bootstrap(label, installedPlist(label))
+  console.log(`started      ${label}`)
+}
+
+export async function stopAgent(label: string): Promise<void> {
+  await bootout(label)
+  console.log(`stopped      ${label}`)
+}
+
+export async function restartAgent(label: string): Promise<void> {
+  await bootout(label)
+  await bootstrap(label, installedPlist(label))
+  console.log(`restarted    ${label}`)
+}
+
+export interface StatusOptions {
+  label: string
+  /** The plist rendered in this repo, shown for review. */
+  plist: string
+  /** The command that installs it, named when it is missing. */
+  installCommand: string
+  /** A one-line health report for a running service. */
+  health: () => Promise<string>
+}
+
+export async function status({
+  label,
+  plist,
+  installCommand,
+  health,
+}: StatusOptions): Promise<void> {
   const uid = (await run(['id', '-u'])).stdout.trim()
   const res = await run(['launchctl', 'print', `gui/${uid}/${label}`])
   const prettyPlist = plist.replace(homedir(), '~')
   if (res.code !== 0) {
-    const installed = await Bun.file(hindsightInstalledPlist()).exists()
-    if (installed) {
+    if (await Bun.file(installedPlist(label)).exists()) {
       console.log(`${label}: stopped`)
       console.log(`plist:  ${prettyPlist}`)
       return
     }
-    console.log(`${label}: not installed (run \`just hindsight install\`)`)
+    console.log(`${label}: not installed (run \`${installCommand}\`)`)
     process.exit(1)
   }
   const out = res.stdout
@@ -56,23 +146,13 @@ export async function status(label: string, plist: string): Promise<void> {
   const exitCode = out.match(/last exit code = ([^\n]+)/)?.[1]?.trim()
   const runs = out.match(/runs = (\d+)/)?.[1]
 
-  const apiUrl = hindsightApiUrl((await loadHindsightConfig()).url)
-
   const isRunning = state === 'running'
   console.log(
     `${label}: ${isRunning ? `running${pid ? ` (pid ${pid})` : ''}` : `stopped (${state})`}`,
   )
   console.log(`plist:  ${prettyPlist}`)
   if (isRunning) {
-    const health = await run(['hindsight', 'health'])
-    const healthOut = health.stdout + health.stderr
-    const healthLine =
-      healthOut.match(/Status:\s*(\w+)/)?.[1] ??
-      (health.code === 0 ? 'healthy' : 'unreachable')
-    const dbLine = healthOut.match(/Database:\s*(\w+)/)?.[1]
-    console.log(
-      `health: ${healthLine.toLowerCase()}${dbLine ? ` (db ${dbLine.toLowerCase()})` : ''} @ ${apiUrl}`,
-    )
+    console.log(`health: ${await health()}`)
   } else if (exitCode && exitCode !== '(never exited)') {
     console.log(`exit:   ${exitCode}${runs ? ` (runs ${runs})` : ''}`)
   }

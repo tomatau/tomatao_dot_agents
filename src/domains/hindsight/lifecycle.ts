@@ -1,47 +1,33 @@
-import { unlink } from 'node:fs/promises'
-import { bootout, bootstrap } from '../../clients/launchd'
-import { ensureLinks } from '../../lib/links'
 import {
-  HINDSIGHT_LABEL,
-  HINDSIGHT_PLIST_REPO,
-  hindsightInstalledPlist,
-} from '../../settings/paths'
+  installAgent,
+  restartAgent,
+  startAgent,
+  stopAgent,
+  uninstallAgent,
+} from '../../clients/launchd'
+import { run } from '../../lib/shell'
+import { hindsightApiUrl, loadHindsightConfig } from '../../settings/hindsight'
+import { HINDSIGHT_LABEL, HINDSIGHT_PLIST_REPO } from '../../settings/paths'
 import { render } from './plist'
 
 export async function install(): Promise<void> {
   await render()
-  const dest = hindsightInstalledPlist()
-  const [enforced] = await ensureLinks({
-    links: [{ dest, target: HINDSIGHT_PLIST_REPO }],
-  })
-  console.log(
-    `${enforced.result.padEnd(13)}${enforced.link.dest} -> ${enforced.link.target}`,
-  )
-  await bootstrap(HINDSIGHT_LABEL, dest)
-  console.log(`bootstrapped ${HINDSIGHT_LABEL} (RunAtLoad + KeepAlive)`)
+  await installAgent(HINDSIGHT_LABEL, HINDSIGHT_PLIST_REPO)
 }
 
-export async function uninstall(): Promise<void> {
-  await bootout(HINDSIGHT_LABEL)
-  try {
-    await unlink(hindsightInstalledPlist())
-    console.log(`unlinked     ${hindsightInstalledPlist()}`)
-  } catch {}
-  console.log(`booted out   ${HINDSIGHT_LABEL}`)
-}
+export const uninstall = () => uninstallAgent(HINDSIGHT_LABEL)
+export const start = () => startAgent(HINDSIGHT_LABEL)
+export const stop = () => stopAgent(HINDSIGHT_LABEL)
+export const restart = () => restartAgent(HINDSIGHT_LABEL)
 
-export async function start(): Promise<void> {
-  await bootstrap(HINDSIGHT_LABEL, hindsightInstalledPlist())
-  console.log(`started      ${HINDSIGHT_LABEL}`)
-}
-
-export async function stop(): Promise<void> {
-  await bootout(HINDSIGHT_LABEL)
-  console.log(`stopped      ${HINDSIGHT_LABEL}`)
-}
-
-export async function restart(): Promise<void> {
-  await bootout(HINDSIGHT_LABEL)
-  await bootstrap(HINDSIGHT_LABEL, hindsightInstalledPlist())
-  console.log(`restarted    ${HINDSIGHT_LABEL}`)
+/** The service's own health check, and where it answers. */
+export async function health(): Promise<string> {
+  const apiUrl = hindsightApiUrl((await loadHindsightConfig()).url)
+  const check = await run(['hindsight', 'health'])
+  const output = check.stdout + check.stderr
+  const state =
+    output.match(/Status:\s*(\w+)/)?.[1] ??
+    (check.code === 0 ? 'healthy' : 'unreachable')
+  const db = output.match(/Database:\s*(\w+)/)?.[1]
+  return `${state.toLowerCase()}${db ? ` (db ${db.toLowerCase()})` : ''} @ ${apiUrl}`
 }

@@ -27,10 +27,6 @@ export const MODEL_ROUTER_DIR = join(REPO, 'model-router')
 /** Generated and gitignored: what the gateway reads. */
 export const MODEL_ROUTER_GATEWAY = join(MODEL_ROUTER_DIR, 'gateway.toml')
 
-export function hindsightInstalledPlist(): string {
-  return join(homedir(), 'Library/LaunchAgents', HINDSIGHT_PLIST_NAME)
-}
-
 export function displayPath(path: string): string {
   const home = homedir()
   return path.startsWith(home) ? `~${path.slice(home.length)}` : path
