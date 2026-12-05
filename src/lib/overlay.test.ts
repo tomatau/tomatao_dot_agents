@@ -32,6 +32,11 @@ test.each([
     { ...SHARED, zed: { skills: 'native' } },
   ],
   [
+    'removes a key set to null, at any depth',
+    { opencode: { mcp: null } },
+    { ...SHARED, opencode: { skills: 'native' } },
+  ],
+  [
     'replaces a mapping with a scalar',
     { cursor: false },
     { ...SHARED, cursor: false },
@@ -40,8 +45,10 @@ test.each([
   expect(overlay(SHARED, local)).toEqual(expected)
 })
 
-test('stands alone when there is no shared value', () => {
-  expect(overlay(undefined, { dir: '~/vault' })).toEqual({ dir: '~/vault' })
+test('stands alone when there is no shared value, still removing nulls', () => {
+  expect(overlay(undefined, { dir: '~/vault', models: null })).toEqual({
+    dir: '~/vault',
+  })
 })
 
 test('leaves the shared value unmodified', () => {
