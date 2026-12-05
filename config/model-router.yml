@@ -74,10 +74,13 @@ providers:
     keyEnv: TYPESAFE_API_KEY
 
 routes:
-  thrifty-tiny: { band: tiny, tiers: [free] }
   thrifty-low: { band: low, tiers: [free, cheap] }
   thrifty-mid: { band: mid, tiers: [free, cheap, premium] }
   thrifty-high: { band: high, tiers: [free, cheap, premium] }
+  free-tiny: { band: tiny, tiers: [free] }
+  free-low: { band: low, tiers: [free] }
+  free-mid: { band: mid, tiers: [free] }
+  free-high: { band: high, tiers: [free] }
 
 # Routes naming their targets outright, outside the bands.
 pinned:
