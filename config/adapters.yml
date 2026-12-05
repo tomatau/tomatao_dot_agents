@@ -35,6 +35,8 @@ zed:
   mcp:
     file: '~/.config/zed/settings.json'
     enable: [shared-memory, project-memory, shared-search]
+  models:
+    file: '~/.config/zed/settings.json'
 
 cursor:
   personalisation:

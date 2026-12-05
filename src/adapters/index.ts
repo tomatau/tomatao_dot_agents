@@ -26,6 +26,7 @@ import { personalisation as pi } from './pi/personalisation'
 import { mcp as warpMcp } from './warp/mcp'
 import { personalisation as warp } from './warp/personalisation'
 import { mcp as zedMcp } from './zed/mcp'
+import { models as zedModels } from './zed/models'
 import { personalisation as zed } from './zed/personalisation'
 
 export async function loadPersonalisationAdapters(): Promise<
@@ -89,6 +90,7 @@ const MODELS: Record<
   (cfg: ModelsConfig, label: AdapterLabel) => ModelsAdapter
 > = {
   pi: piModels,
+  zed: zedModels,
 }
 
 /** Models adapters for the harnesses whose `adapters.yml` carries a `models:` block. */
