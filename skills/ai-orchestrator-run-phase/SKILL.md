@@ -9,58 +9,187 @@ description: >-
 
 # Run a phase
 
-You orchestrate; workers do the work. Run one phase, then stop for the
-person's review.
+You orchestrate one phase, from loading it to handing it over. Workers make
+every change to the repository.
 
-## Keep it concise
+## Roles
 
-Agent output grows unless held back. Every note you write stays short:
-
-- A task note is a title, a "done when" line, a status, and its log.
-- A log row is a datetime (`YYYY-MM-DDTHH:mm`) and about three words.
-- An unsettled point is one log row.
-- The hand-over lists only what the person must decide or check.
-
-The vault holds what the repository can't: why the work exists, phases,
-options, methods, decisions waiting on the person, and progress. Never restate
-what the code, its docs, or its history already say; link to it.
+1. **You** read the phase, write task notes and log rows, brief workers, route
+   findings and decisions, commit passing work, and hand over. You write only
+   vault notes and git commits.
+2. **The implementer** makes every change for one task, including one-line
+   fixes and exact wording a reviewer supplies.
+3. **The reviewer** comes from the other provider. It checks the task with
+   full skill passes and settles the decisions the work raises.
+4. **The person** decides what the reviewer cannot settle, at hand-over.
 
 ## Run
 
+```text
+load(phase)
+require a clean checkout on the phase's branch; base = HEAD
+tasks = identify(phase)
+for task in tasks, in order:
+    if task or a task it depends on is Blocked:
+        set(task, Blocked); continue
+    run(task)
+repeat:                                  # the final review
+    if base..HEAD is empty: break
+    findings = fresh branch reviewer checks base..HEAD against "Passes when"
+    if no findings: break
+    if run(new task from findings) is Blocked: break
+hand_over()
+
+run(task) -> Done | Blocked:
+    implementer = fresh worker, cheapest likely model
+    reviewer    = fresh worker, other provider
+    set(task, Doing); work = implementer.do(brief(task))
+    repeat:
+        set(task, Review); verdict = reviewer.check(work, full passes)
+        outcomes = settle(point) for each open point in verdict
+        if any outcome is block: return blocked(task)
+        fixes = verdict.findings + the points settled as apply
+        if no fixes: break                # logged points need no fix
+        set(task, Doing); work = implementer.fix(fixes)
+        if the round made no progress:
+            if step_up(the stalled worker) is ceiling: return blocked(task)
+            redo the stalled step with the stepped-up worker; use its result
+    commit(task)
+    require a clean checkout    # the implementer removes any leftovers
+    set(task, Done); return Done
+
+blocked(task) -> Blocked:
+    # the run started clean, so the stash holds only this task's changes
+    git stash push --include-untracked -m "<task title>"
+    require a clean checkout
+    set(task, Blocked); return Blocked
+```
+
 1. **Load.** Read the phase note and the notes it links, including its method.
-   Read nothing else from the project's context.
-2. **Identify work.** Follow the method the phase links. Without one, have one
+   Read nothing else from the project's context. Start from a clean checkout
+   of the phase's branch, asking the person to clear any changes first. Note
+   the branch's `base` commit.
+2. **Identify.** Follow the method the phase links. Without one, have one
    provider propose tasks from the phase and the repository, and the other
    challenge them. Write each task as a `project-task` note under the phase,
    status `Todo`.
-3. **Implement.** Give each task to a worker, which follows the repository's
-   own instructions and skills, and composes `codebase-consistency`,
-   `code-quality-standard`, `test-strategy`, and `testing-standard`. Move the
-   task to `Doing`.
-4. **Review.** Give the work to a worker from the other provider, which checks
-   it with the same skills, and move the task to `Review`. Findings send it
-   back to `Doing` for the implementer. Repeat until the review passes. A
-   round that makes no progress steps the model up; a point the two still
-   dispute after a rebuttal goes to step 5.
-5. **Close.** Move a passing task to `Done`. Record an unsettled point as one
-   log row and keep it for the hand-over.
-6. **Hand over.** Stop, and list only what the person must decide or check.
+3. **Implement and review.** Run each task through `run`. A task whose
+   decision waits on the person is `Blocked`, along with every task that
+   depends on it; carry on with the independent tasks.
+4. **Commit.** Commit each task once its review passes, following the
+   repository's commit and release rules. Work a reviewer has not passed stays
+   uncommitted. Starting the run is the person's approval for these commits on
+   the phase's local branch. Pushing, and any commit elsewhere, waits for the
+   person's approval.
+5. **Final review.** Once no task can move, have a fresh worker review the
+   whole branch, `base..HEAD`, against the phase's "Passes when" lines. It
+   comes from the provider that implemented fewer tasks, or on a tie, the
+   other provider than the last implementer. Its findings become a task.
+   Repeat until a branch review finds nothing. Go straight to the hand-over
+   when the branch has no phase commits, or the findings' task is `Blocked`.
+6. **Hand over.** List only what the person must decide or check: blocked
+   tasks with their decisions and stashes, logged points, and "Passes when"
+   lines that blocked work leaves unmet.
+
+Keep going until step 6, and follow the person's instructions mid-run. A
+message from the person is answered, then the loop carries on, unless they
+ask you to pause.
+
+## Decide
+
+Each open point gets one outcome, by the first rule that fits:
+
+```text
+settle(point) -> apply | log | block:
+    a repo doc, spec, or peer component answers it:
+        apply: brief the implementer to follow that answer
+    the reviewer settles it and cites a source:
+        apply: brief the implementer to follow it
+    the work meets its "done when" line without it:
+        log: one log row on the task, for the hand-over
+    otherwise:
+        block: one log row on the task, for the hand-over
+```
+
+1. A finding the implementer disputes goes back to the reviewer with the
+   implementer's evidence. A point they still dispute goes to `settle`.
+2. A skill that asks a person to decide has a replaceable gate: in this run,
+   `settle` decides instead.
+3. The person's choices about the run, such as which model implements, hold
+   for this run only. Record them as one log row on the phase note.
+
+## Step up
+
+```text
+step_up(worker) -> stepped | ceiling:
+    at the strongest allowed model and effort: return ceiling
+    raise its effort, or else its model, within its provider
+    return stepped                     # order in references/models.md
+```
+
+## Brief
+
+Each brief is self-contained, because a fresh worker sees no history.
+
+1. **Implementer:** the repository, branch, phase and task note paths, and
+   the "done when" line. Tell it to:
+   1. Read the repository's agent instructions and every doc beside them,
+      such as `docs/`, before changing code.
+   2. Compose its repository's skills with `codebase-consistency`,
+      `code-quality-standard`, `test-strategy`, and `testing-standard`.
+   3. Run the repository's checks.
+   4. Report the files changed, the checks run, and the repo rules the change
+      follows.
+2. **Reviewer:** the same paths, plus the work to check. Tell it to:
+   1. Run each skill as a full pass: the repository's rules and docs,
+      including its commit and release rules, `codebase-consistency`,
+      `code-quality-standard`, and `testing-standard`.
+   2. Report findings by pass, each with its file and line.
+   3. Settle open points by `settle`, citing the source.
+
+   Add your own concerns to the passes; the full passes always run.
+3. **Later rounds:** the findings to fix, or to re-check with the
+   implementer's response. A host that resumes a worker sends only these; a
+   fresh worker gets the full brief as well.
+4. **Branch reviewer:** `base..HEAD` and the phase's "Passes when" lines, with
+   the reviewer's passes.
+
+## Examples
+
+| Situation                                                                | Route                                                                                       |
+| :----------------------------------------------------------------------- | :------------------------------------------------------------------------------------------ |
+| The reviewer supplies exact wording for one line.                        | The implementer applies it; the reviewer re-checks the task with its full passes.           |
+| The reviewer leaves open whether to export a type, and nothing needs it. | Ask the reviewer to settle it; if it cannot, `log` it and commit the task.                  |
+| No spec or peer decides a detail, such as a loading cursor.              | `log` it, and keep the detail as it is.                                                     |
+| A repo doc already answers a question, such as a state-token rule.       | `apply`: brief the implementer to follow the doc.                                           |
+| The two workers still dispute a required fallback after a rebuttal.      | `block` the task and the tasks that depend on it; carry on with the rest.                   |
+| The review passes with optional nits.                                    | Commit, and log the nits on the task.                                                       |
+| Three tasks are `Done` and two are `Blocked`.                            | Run the final review on the three tasks' commits, then hand over the two decisions.         |
+| The final review finds a docs rule broken in a committed task.           | Its findings become a task; then review the whole branch again.                             |
+| Every task is `Blocked`, so nothing was committed.                       | Skip the final review, and hand over.                                                       |
+| The task made from final-review findings is itself `Blocked`.            | Stop the final review, and hand over its decision.                                          |
+| The person asks for a follow-up after its task is `Done`.                | It becomes a new task with fresh workers.                                                   |
+| The person tells you to make a change yourself.                          | Make it; a worker from the other provider reviews it with full passes before you commit.    |
+
+## Keep it concise
+
+1. A task note is a title, a "done when" line, a status, and its log.
+2. A log row is a datetime (`YYYY-MM-DDTHH:mm`) and about three words.
+3. An open point is one log row.
+4. The hand-over lists only what the person must decide or check.
+
+The vault holds what the repository can't: why the work exists, phases,
+options, methods, decisions waiting on the person, and progress. Link to what
+the code, its docs, or its history already say.
 
 Add a log row whenever a task changes status or settles a decision.
 
 ## Workers and models
 
-- Use the cheapest model likely to make progress; the skills and context help
-  it succeed. Cheap rounds are fine while they move a task on. Choose from
-  `references/models.md`.
-- Step up only when a task stalls. Never use `claude-fable` or `gpt-astra`.
-- The reviewer always comes from the other provider than the implementer.
-
-## Skills
-
-The person's skills are primitives that workers compose. A skill that asks a
-person to decide has a replaceable gate: in this run, the reviewing worker
-settles the decision, or it becomes an unsettled point for the hand-over.
+1. Use the cheapest model likely to make progress; the skills and context help
+   it succeed. Choose from `references/models.md`.
+2. Step up only when a task stalls, by `step_up`.
+3. The reviewer always comes from the other provider than the implementer.
 
 ## Hosts
 

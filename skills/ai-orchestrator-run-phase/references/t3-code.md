@@ -30,10 +30,16 @@ read its result with `task_status(taskId)`.
 
 ## Send the next round
 
-Send findings to the same worker with `t3_thread_send(threadId, message)`. Its
-thread keeps the earlier context, which saves tokens. A send to a finished
-thread starts a fresh task there and returns a new `taskId`; wait for it as
-above.
+1. **Implementer:** send the findings to the same worker with
+   `t3_thread_send(threadId, message)`. Its thread keeps the earlier context,
+   which saves tokens. A send to a finished thread starts a fresh task there
+   and returns a new `taskId`; wait for it as above.
+2. **Reviewer:** start a fresh `delegate_task` for each re-check. Its brief is
+   the full review brief, the earlier findings, and the implementer's
+   response.
+3. **Stepped-up worker:** start a fresh `delegate_task` with the new model and
+   effort. Its brief is the full brief, the open findings, and the
+   implementer's response to them.
 
 ## Stop a worker
 
