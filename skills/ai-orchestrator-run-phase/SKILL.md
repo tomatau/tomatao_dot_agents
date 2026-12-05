@@ -19,7 +19,7 @@ every change to the repository.
    vault notes and git commits.
 2. **The implementer** makes every change for one task, including one-line
    fixes and exact wording a reviewer supplies.
-3. **The reviewer** comes from the other provider. It checks the task with
+3. **The reviewer** comes from a different provider. It checks the task with
    full skill passes and settles the decisions the work raises.
 4. **The person** decides what the reviewer cannot settle, at hand-over.
 
@@ -83,8 +83,9 @@ blocked(task) -> Blocked:
    person's approval.
 5. **Final review.** Once no task can move, have a fresh worker review the
    whole branch, `base..HEAD`, against the phase's "Passes when" lines. It
-   comes from the provider that implemented fewer tasks, or on a tie, the
-   other provider than the last implementer. Its findings become a task.
+   is always a strong model, by `references/models.md`, from the provider
+   that implemented fewest tasks among those that offer one, or on a tie, a
+   provider other than the last implementer's. Its findings become a task.
    Repeat until a branch review finds nothing. Go straight to the hand-over
    when the branch has no phase commits, or the findings' task is `Blocked`.
 6. **Hand over.** List only what the person must decide or check: blocked
@@ -169,7 +170,7 @@ Each brief is self-contained, because a fresh worker sees no history.
 | Every task is `Blocked`, so nothing was committed.                       | Skip the final review, and hand over.                                                       |
 | The task made from final-review findings is itself `Blocked`.            | Stop the final review, and hand over its decision.                                          |
 | The person asks for a follow-up after its task is `Done`.                | It becomes a new task with fresh workers.                                                   |
-| The person tells you to make a change yourself.                          | Make it; a worker from the other provider reviews it with full passes before you commit.    |
+| The person tells you to make a change yourself.                          | Make it; a worker from a different provider reviews it with full passes before you commit.  |
 
 ## Keep it concise
 
@@ -189,7 +190,9 @@ Add a log row whenever a task changes status or settles a decision.
 1. Use the cheapest model likely to make progress; the skills and context help
    it succeed. Choose from `references/models.md`.
 2. Step up only when a task stalls, by `step_up`.
-3. The reviewer always comes from the other provider than the implementer.
+3. The reviewer always comes from a different provider than the
+   implementer, and balances it: pair them by `references/models.md`. `pi`
+   is a provider of its own.
 
 ## Hosts
 
