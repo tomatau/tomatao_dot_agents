@@ -9,12 +9,13 @@ with `jq -n` so briefs need no quoting.
 
 ## Choose a worker
 
-Workers are Claude Code (`claude`) or Codex (`codex`). Choose the model from
-`references/models.md`. Never pick a `claude-fable-*` or `*-astra` model.
+Workers are Claude Code (`claude`), Codex (`codex`) or pi (`pi`). Choose the
+model from `references/models.md`; pi's are `model-router/<route>`. Never pick a `claude-fable-*` or `*-astra` model.
 
-A worker may edit files without asking. Any other command, such as a test
-run, works only where the repository's own settings allow it; a round that
-was refused one says so in its reply.
+A worker may edit files without asking. For Claude Code and Codex, any other
+command, such as a test run, works only where the repository's own settings
+allow it; a round that was refused one says so in its reply. pi asks for
+nothing: it runs any command.
 
 ## Isolate parallel work
 
@@ -48,6 +49,14 @@ command:
 
   Keep the `session id:` the round prints in its header.
 
+- **pi:** make the session id yourself with `uuidgen`, lowercased, and keep
+  it.
+
+  ```json
+  ["pi", "-p", "--model", "model-router/<route>", "--session-id", "<uuid>",
+   "<brief>"]
+  ```
+
 Start every round that begins together in one call; separate calls run at
 once and could each open a column of slots. The first round in a slot makes
 it.
@@ -75,8 +84,8 @@ rex do "$skill/scripts/rex/slots-wait.lua" \
 It prints `{"exit_code": …, "block_id": …}`. After the timeout it fails and
 leaves the worker running.
 
-- **Claude Code's reply** is the slot's pane text, after any warnings:
-  `rex capture -b worker-1 --trim`.
+- **Claude Code's and pi's replies** are the slot's pane text, after any
+  warnings: `rex capture -b worker-1 --trim`.
 - **Codex's reply** is its `-o` file.
 
 ## Send the next round
@@ -86,6 +95,8 @@ round in the same slot:
 
 - **Claude Code:** the start command with `--resume <uuid>` in place of
   `--session-id <uuid>`, and the findings in place of the brief.
+- **pi:** the start command again, with the findings in place of the brief;
+  the same `--session-id` resumes the session.
 - **Codex:**
 
   ```json

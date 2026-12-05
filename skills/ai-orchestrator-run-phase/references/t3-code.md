@@ -5,8 +5,8 @@ if they are not listed yet.
 
 ## Choose a worker
 
-Call `orchestrator_capabilities` once per run. Use its provider ids, `codex`
-and `claudeAgent`, with their model ids and options. Never pick a
+Call `orchestrator_capabilities` once per run. Use its provider ids, `codex`,
+`claudeAgent` and `pi`, with their model ids and options. Never pick a
 `claude-fable-*` or `*-astra` model.
 
 ## Start a worker
