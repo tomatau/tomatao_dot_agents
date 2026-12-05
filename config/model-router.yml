@@ -48,6 +48,8 @@ providers:
     keyEnv: NVIDIA_API_KEY
     models:
       - { model: stepfun-ai/step-5-preview, score: 40.4 }
+      - { model: thinkingmachines/inkling-2-small, score: 31 }
+      - { model: mistralai/mistral-large-4-1t-a52b, score: 23 }
       - { model: poolside/laguna-xs-2.1, score: 22, estimated: true }
       - { model: nvidia/nemotron-3.5-super-vl-120b-a12b, score: 13.6 }
       - { model: nvidia/nemotron-3-ultra-550b-a55b, score: 11.8 }
