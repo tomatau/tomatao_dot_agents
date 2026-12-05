@@ -4,9 +4,29 @@ import { join } from 'node:path'
 import { ensureLinks } from '../lib/links'
 import { run } from '../lib/shell'
 
+/** How long launchd may take to remove a service after `bootout`. */
+const BOOTOUT_TIMEOUT_MS = 10_000
+
+async function loaded(uid: string, label: string): Promise<boolean> {
+  return (await run(['launchctl', 'print', `gui/${uid}/${label}`])).code === 0
+}
+
+/** Stop a launch agent, returning once launchd has removed it. */
 export async function bootout(label: string): Promise<void> {
   const uid = (await run(['id', '-u'])).stdout.trim()
   await run(['launchctl', 'bootout', `gui/${uid}/${label}`])
+  // launchd removes the service after `bootout` returns, and a `bootstrap`
+  // before then fails.
+  const deadline = Date.now() + BOOTOUT_TIMEOUT_MS
+  while (await loaded(uid, label)) {
+    if (Date.now() > deadline) {
+      console.error(
+        `${label}: still loaded ${BOOTOUT_TIMEOUT_MS / 1000}s after bootout`,
+      )
+      process.exit(1)
+    }
+    await Bun.sleep(200)
+  }
 }
 
 /** Start a launch agent from its plist. Already loaded is the desired state. */
@@ -18,12 +38,12 @@ export async function bootstrap(label: string, plist: string): Promise<void> {
     `gui/${uid}`,
     plist,
   ])
-  // launchd reports a service that is already loaded as a failure.
-  if (code !== 0 && !/already loaded|Bootstrap failed: 5/.test(stderr)) {
+  // launchd fails a bootstrap of a loaded service with the same error 5 it
+  // gives for other failures, so ask whether the service is loaded.
+  if (code !== 0 && !(await loaded(uid, label))) {
     console.error(stderr.trim())
     process.exit(code)
   }
-  void label
 }
 
 export async function print(label: string): Promise<void> {
