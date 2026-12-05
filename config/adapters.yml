@@ -72,3 +72,5 @@ pi:
   mcp:
     file: '~/.pi/agent/mcp.json'
     enable: [shared-memory, project-memory, shared-search]
+  models:
+    file: '~/.pi/agent/models.json'

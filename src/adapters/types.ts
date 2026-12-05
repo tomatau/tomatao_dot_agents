@@ -55,6 +55,36 @@ export interface McpAdapter {
   verify(desired: McpServer[], managed: Set<string>): Promise<McpRow[]>
 }
 
+/** An OpenAI-compatible endpoint a harness lists as one provider. */
+export interface ModelEndpoint {
+  /** The provider id the harness lists it under. */
+  name: string
+  baseUrl: string
+  /** The model ids it answers to, in order. */
+  models: string[]
+}
+
+/** `outdated` is an entry that differs from the endpoint; `apply` rewrites it. */
+export type ModelsState = 'ok' | 'added' | 'updated' | 'missing' | 'outdated'
+
+export interface ModelsRow {
+  name: string
+  state: ModelsState
+  /** The endpoint's provider id. */
+  detail: string
+}
+
+/**
+ * Converges one harness's entry for an endpoint. Every other provider in the
+ * file is the user's and is left alone.
+ */
+export interface ModelsAdapter {
+  name: string
+  apply(endpoint: ModelEndpoint): Promise<ModelsRow>
+  /** Report the harness's entry against `endpoint`, without writing. */
+  verify(endpoint: ModelEndpoint): Promise<ModelsRow>
+}
+
 /** `no-config` is a harness config file that does not exist, which is never created. */
 export type MountState = 'ok' | 'added' | 'missing' | 'no-config'
 

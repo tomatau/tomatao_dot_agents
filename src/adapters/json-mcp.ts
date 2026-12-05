@@ -1,9 +1,6 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { dirname } from 'node:path'
 import type { McpTransport, McpServer } from '../lib/mcp'
 import type { McpAdapter } from './types'
-import type { ParseError } from 'jsonc-parser'
-import { applyEdits, modify, parse } from 'jsonc-parser'
+import { editJsonc, readJsonc } from '../lib/jsonc-file'
 import { transportIdentity } from '../lib/mcp'
 import { cliMcpAdapter } from './mcp-cli'
 
@@ -20,47 +17,18 @@ export interface JsonMcp {
   transportOf: (entry: unknown) => McpTransport | undefined
 }
 
-// jsonc-parser edits in place: comments, key order, and formatting survive.
-const FORMAT = { insertSpaces: true, tabSize: 2 } as const
-
 /** Build an `McpAdapter` that converges a harness's config file. */
 export function jsonMcpAdapter(cfg: JsonMcp): McpAdapter {
-  async function readText(): Promise<string> {
-    try {
-      return await readFile(cfg.file, 'utf8')
-    } catch {
-      return ''
-    }
-  }
-
-  function servers(text: string): Record<string, unknown> {
-    if (!text.trim()) return {}
-    const errors: ParseError[] = []
-    const data = parse(text, errors, { allowTrailingComma: true })
-    if (errors.length) throw new Error(`${cfg.file}: not valid JSON/JSONC`)
-    const node = cfg.key.reduce<unknown>(
-      (o, k) => (o as Record<string, unknown> | undefined)?.[k],
-      data,
-    )
-    return (node as Record<string, unknown>) ?? {}
-  }
-
-  async function edit(name: string, value: unknown): Promise<void> {
-    const text = (await readText()) || '{}'
-    const next = applyEdits(
-      text,
-      modify(text, [...cfg.key, name], value, { formattingOptions: FORMAT }),
-    )
-    await mkdir(dirname(cfg.file), { recursive: true })
-    await writeFile(cfg.file, next)
-  }
+  const edit = (name: string, value: unknown) =>
+    editJsonc(cfg.file, [...cfg.key, name], value)
 
   return cliMcpAdapter({
     name: cfg.name,
 
     async list() {
+      const servers = (await readJsonc(cfg.file, cfg.key)) ?? {}
       const found = new Map<string, string>()
-      for (const [name, entry] of Object.entries(servers(await readText()))) {
+      for (const [name, entry] of Object.entries(servers)) {
         const transport = cfg.transportOf(entry)
         if (transport) found.set(name, transportIdentity(transport))
       }

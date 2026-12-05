@@ -14,6 +14,7 @@ import {
   listSkills,
 } from '../skills'
 import { bankRows, mcpPinRows } from './mcp'
+import { routerProviderRows } from './model-router'
 import {
   personalisationLinkRows,
   personalisationSourceRows,
@@ -81,6 +82,7 @@ export async function collectSections(sources: McpSources): Promise<Section[]> {
       await section('hindsight banks', bankRows),
       await section('search indexes', searchIndexRows),
       await section('mcp pins', () => mcpPinRows(sources)),
+      await section('model-router providers', routerProviderRows),
 
       // personalisation: source note → rendered file → link into the harness
       await section('personalisation sources', personalisationSourceRows),

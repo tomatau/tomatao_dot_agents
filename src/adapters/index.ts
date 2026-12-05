@@ -1,7 +1,8 @@
-import type { HarnessConfig } from '../settings/adapters'
+import type { HarnessConfig, ModelsConfig } from '../settings/adapters'
 import type {
   AdapterLabel,
   McpAdapter,
+  ModelsAdapter,
   PersonalisationAdapter,
   SkillMountAdapter,
 } from './types'
@@ -20,6 +21,7 @@ import { skills as hermesSkills } from './hermes/skills'
 import { mcp as opencodeMcp } from './opencode/mcp'
 import { personalisation as opencode } from './opencode/personalisation'
 import { mcp as piMcp } from './pi/mcp'
+import { models as piModels } from './pi/models'
 import { personalisation as pi } from './pi/personalisation'
 import { mcp as warpMcp } from './warp/mcp'
 import { personalisation as warp } from './warp/personalisation'
@@ -79,6 +81,31 @@ function mcpAdapter(name: string, cfg: HarnessConfig) {
   if (found) return found
   throw new Error(
     `${configWhere(ADAPTERS_YML)}: ${name} mcp: adapter \`${cfg.adapter}\` cannot pin MCP servers`,
+  )
+}
+
+const MODELS: Record<
+  string,
+  (cfg: ModelsConfig, label: AdapterLabel) => ModelsAdapter
+> = {
+  pi: piModels,
+}
+
+/** Models adapters for the harnesses whose `adapters.yml` carries a `models:` block. */
+export async function loadModelsAdapters(): Promise<ModelsAdapter[]> {
+  const config = await loadAdaptersConfig()
+  return Object.entries(config)
+    .filter(([, cfg]) => cfg.models != null)
+    .map(([name, cfg]) =>
+      modelsAdapter(name, cfg)(cfg.models!, { label: name }),
+    )
+}
+
+function modelsAdapter(name: string, cfg: HarnessConfig) {
+  const found = MODELS[cfg.adapter]
+  if (found) return found
+  throw new Error(
+    `${configWhere(ADAPTERS_YML)}: ${name} models: adapter \`${cfg.adapter}\` cannot list model providers`,
   )
 }
 

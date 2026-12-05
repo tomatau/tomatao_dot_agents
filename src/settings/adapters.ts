@@ -1,10 +1,5 @@
 import type { McpConfig } from './mcp'
-import {
-  asRecord,
-  asRecordOf,
-  requireString,
-  stringArray,
-} from '../lib/parse'
+import { asRecord, asRecordOf, requireString, stringArray } from '../lib/parse'
 import { MCP_KEYS, parseMcpConfig } from './mcp'
 import { ADAPTERS_YML, configWhere, readConfigYaml, resolvePath } from './yaml'
 
@@ -15,7 +10,9 @@ const HARNESS_KEYS = [
   'personalisation',
   'skills',
   'mcp',
+  'models',
 ]
+const MODELS_KEYS = ['file']
 const LINK_KEYS = ['dest', 'target']
 const SKILL_LINK_KEYS = [...LINK_KEYS, 'only', 'mount']
 
@@ -44,6 +41,13 @@ export interface HarnessConfig {
   /** Links to mirror `skills/` into, or `"native"` when the harness finds them itself. */
   skills?: SkillLink[] | 'native'
   mcp?: McpConfig
+  /** The config file that lists the model router as a provider. */
+  models?: ModelsConfig
+}
+
+/** Where a harness lists its model providers. */
+export interface ModelsConfig {
+  file: string
 }
 
 export type AdaptersConfig = Record<string, HarnessConfig>
@@ -82,6 +86,12 @@ function parseSkills(where: string, value: unknown): HarnessConfig['skills'] {
         : resolvePath(requireString(at, raw, 'mount'))
     return { ...parseLink(at, raw), only, mount }
   })
+}
+
+function parseModels(where: string, value: unknown): ModelsConfig {
+  const at = `${where} models`
+  const raw = asRecordOf(at, value, MODELS_KEYS)
+  return { file: resolvePath(requireString(at, raw, 'file')) }
 }
 
 function parseEnabled(where: string, value: unknown): boolean | undefined {
@@ -126,6 +136,8 @@ function parseHarness(name: string, value: unknown): HarnessConfig {
       raw.mcp === undefined
         ? undefined
         : parseMcpConfig(name, asRecordOf(`${where} mcp`, raw.mcp, MCP_KEYS)),
+    models:
+      raw.models === undefined ? undefined : parseModels(where, raw.models),
   }
 }
 

@@ -10,7 +10,13 @@ import { REPO } from '../settings/paths'
  * `syncConfig` and `searchConfig` both resolve inside a vault this machine has,
  * so a machine without one is still fully wired.
  */
-const REPO_STEPS = ['sync-personalisation', 'link-skills', 'banks', 'mcp']
+const REPO_STEPS = [
+  'sync-personalisation',
+  'link-skills',
+  'banks',
+  'mcp',
+  'model-router wire',
+]
 const VAULT_STEPS = ['sync-search', 'sync-profile']
 
 export function syncSteps(vaultReady: boolean): string[] {
