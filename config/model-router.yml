@@ -38,6 +38,7 @@ providers:
     keyEnv: OPENROUTER_API_KEY
     models:
       - { model: baidu/ernie-5.5-flash-preview:free, score: 31.3 }
+      - { model: particle-ai/particle-1:free, score: 28, estimated: true }
       - { model: nvidia/nemotron-3.5-super-vl:free, score: 13.6 }
       - { model: nvidia/nemotron-3-ultra-550b-a55b:free, score: 11.8 }
       - { model: nvidia/nemotron-3.5-lightning:free, score: 5.5 }
@@ -49,6 +50,7 @@ providers:
     models:
       - { model: stepfun-ai/step-5-preview, score: 40.4 }
       - { model: thinkingmachines/inkling-2-small, score: 31 }
+      - { model: minimaxai/minimax-m3.1-flash, score: 29 }
       - { model: mistralai/mistral-large-4-1t-a52b, score: 23 }
       - { model: poolside/laguna-xs-2.1, score: 22, estimated: true }
       - { model: nvidia/nemotron-3.5-super-vl-120b-a12b, score: 13.6 }
@@ -72,6 +74,11 @@ providers:
   typesafe:
     vendor: typesafe
     keyEnv: TYPESAFE_API_KEY
+  gemini:
+    vendor: gemini
+    keyEnv: GEMINI_API_KEY
+    models:
+      - { model: gemini-4-hydrogen, score: 41.1 }
 
 routes:
   thrifty-low: { band: low, tiers: [free, cheap] }
