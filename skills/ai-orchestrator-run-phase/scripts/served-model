@@ -1,0 +1,15 @@
+#!/bin/sh
+# Print the models the router served this pi session, most used first, as the
+# line a pi worker starts its reply with. pi writes each reply's model to its
+# newest session file as "responseModel".
+#
+#   served-model
+set -eu
+session=$(ls -t ~/.pi/agent/sessions/*/*.jsonl | head -1)
+grep -ho '"responseModel":"[^"]*"' "$session" |
+  sed 's/^"responseModel":"//; s/"$//' |
+  sort | uniq -c | sort -rn |
+  awk '
+    { models = models (NR > 1 ? ", " : "") $2 " (" $1 ")" }
+    END { if (NR == 0) exit 1; print "Served by: " models }
+  '
