@@ -1,9 +1,5 @@
-import {
-  asRecordOf,
-  requireList,
-  requireString,
-  requireUrl,
-} from '../lib/parse'
+import * as v from 'valibot'
+import { mapping, nonEmpty, parseWith } from '../lib/schema'
 import { readSettingsFile } from './local'
 import { HINDSIGHT_ENV_LOCAL } from './paths'
 import { HINDSIGHT_YML, configWhere, readConfigYaml } from './yaml'
@@ -19,41 +15,42 @@ function serviceSetting(key: string): string | undefined {
   return serviceEnvironment[key]?.trim() || undefined
 }
 
-export interface BankConfig {
-  id: string
-  access: (typeof ACCESS)[number]
-}
+const Bank = v.strictObject({
+  /** What a caller passes to name this bank. */
+  id: nonEmpty,
+  /** Whether the caller may only read this bank, or write to it too. */
+  access: v.picklist(ACCESS),
+})
 
-export interface HindsightConfig {
-  /** Server base URL; the `HINDSIGHT_API_*` env vars override it. */
-  url: string
-  banks: BankConfig[]
-}
+const Hindsight = mapping(
+  v.strictObject({
+    /** Server base URL; the `HINDSIGHT_API_*` env vars override it. */
+    url: v.pipe(
+      nonEmpty,
+      v.url(),
+      v.transform(url => url.replace(/\/$/, '')),
+    ),
+    /** The banks this service holds, each at least one of them declared. */
+    banks: v.pipe(
+      v.array(Bank),
+      v.minLength(1, 'must list at least one entry'),
+    ),
+  }),
+)
 
-function parseBank(where: string, value: unknown, index: number): BankConfig {
-  const at = `${where}: bank ${index + 1}`
-  const raw = asRecordOf(at, value, ['id', 'access'])
-  const access = requireString(at, raw, 'access')
-  if (!ACCESS.includes(access as BankConfig['access'])) {
-    throw new Error(`${at}: \`access\` must be ${ACCESS.join(' or ')}`)
-  }
-  return {
-    id: requireString(at, raw, 'id'),
-    access: access as BankConfig['access'],
-  }
+export type BankConfig = v.InferOutput<typeof Bank>
+
+export type HindsightConfig = v.InferOutput<typeof Hindsight>
+
+/**
+ * What the config declares: where the service runs, and the banks it holds.
+ */
+export function parseHindsightConfig(raw: unknown): HindsightConfig {
+  return parseWith(WHERE, Hindsight, raw ?? {})
 }
 
 export async function loadHindsightConfig(): Promise<HindsightConfig> {
-  const raw = asRecordOf(WHERE, readConfigYaml(HINDSIGHT_YML) ?? {}, [
-    'url',
-    'banks',
-  ])
-  return {
-    url: requireUrl(WHERE, raw, 'url'),
-    banks: requireList(WHERE, raw, 'banks').map((bank, i) =>
-      parseBank(WHERE, bank, i),
-    ),
-  }
+  return parseHindsightConfig(readConfigYaml(HINDSIGHT_YML))
 }
 
 /**
