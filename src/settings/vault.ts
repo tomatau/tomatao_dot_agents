@@ -1,6 +1,7 @@
 import { access } from 'node:fs/promises'
 import { join } from 'node:path'
-import { asRecordOf, requireString } from '../lib/parse'
+import * as v from 'valibot'
+import { mapping, nonEmpty, parseWith } from '../lib/schema'
 import {
   VAULT_YML,
   configWhere,
@@ -11,17 +12,29 @@ import {
 
 const WHERE = configWhere(VAULT_YML)
 const NO_VAULT = `no vault declared: set \`dir\` in config/${localConfigName(VAULT_YML)}`
-const KEYS = ['syncConfig', 'searchConfig', 'dir']
 
-export interface VaultConfig {
-  /** Vault-relative path to the note declaring what is in sync scope. */
-  syncConfig: string
-  /** Vault-relative path to the note declaring what is searchable. */
-  searchConfig: string
-}
+const Vault = mapping(
+  v.strictObject({
+    /** Where this machine keeps its vault; the local file declares it. */
+    dir: v.optional(v.pipe(nonEmpty, v.transform(resolvePath))),
+    /** Vault-relative path to the note declaring what is in sync scope. */
+    syncConfig: nonEmpty,
+    /** Vault-relative path to the note declaring what is searchable. */
+    searchConfig: nonEmpty,
+  }),
+)
 
-function declaredVault(): Record<string, unknown> {
-  return asRecordOf(WHERE, readConfigYaml(VAULT_YML) ?? {}, KEYS)
+export type VaultConfig = Pick<
+  v.InferOutput<typeof Vault>,
+  'syncConfig' | 'searchConfig'
+>
+
+/**
+ * What the declared vault offers: the two paths sync and search read, and the
+ * location when this machine's local file names one.
+ */
+export function parseVaultConfig(raw: unknown): v.InferOutput<typeof Vault> {
+  return parseWith(WHERE, Vault, raw ?? {})
 }
 
 /**
@@ -30,9 +43,7 @@ function declaredVault(): Record<string, unknown> {
  * vault.
  */
 function declaredVaultDir(): string | undefined {
-  const raw = declaredVault()
-  if (raw.dir === undefined) return undefined
-  return resolvePath(requireString(WHERE, raw, 'dir'))
+  return parseVaultConfig(readConfigYaml(VAULT_YML)).dir
 }
 
 export function vaultDir(): string {
@@ -42,11 +53,10 @@ export function vaultDir(): string {
 }
 
 export async function loadVaultConfig(): Promise<VaultConfig> {
-  const raw = declaredVault()
-  return {
-    syncConfig: requireString(WHERE, raw, 'syncConfig'),
-    searchConfig: requireString(WHERE, raw, 'searchConfig'),
-  }
+  const { syncConfig, searchConfig } = parseVaultConfig(
+    readConfigYaml(VAULT_YML),
+  )
+  return { syncConfig, searchConfig }
 }
 
 /**

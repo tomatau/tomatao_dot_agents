@@ -148,7 +148,7 @@ test('a misspelt vault setting stops bootstrap in preflight', async () => {
   const path = await fixture('misspelt-vault-setting')
   await writeFile(join(path, 'hindsight/env.local'), OFFLINE_SETTINGS)
   await writeFile(join(path, 'config', VAULT_LOCAL_YML), 'path: ~/vault\n')
-  const expectedFault = `${configWhere(VAULT_YML)}: unknown key \`path\``
+  const expectedFault = `${configWhere(VAULT_YML)}: path: Invalid key: Expected never`
   const firstStepAfterPreflight = 'remotes'
 
   // Act
