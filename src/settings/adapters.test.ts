@@ -109,7 +109,7 @@ describe('refusing what no adapter could use', () => {
     [
       'a misspelt key in the mcp block',
       { claude: { mcp: { dest: 'x', file: 'f' } } },
-      'claude mcp: dest: Invalid key: Expected never but received "dest"',
+      'claude.mcp.dest: Invalid key: Expected never but received "dest"',
     ],
     [
       'a misspelt key in a link',

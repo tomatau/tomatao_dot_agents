@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { mapping, nonEmpty, parseWith } from '../lib/schema'
+import { mapping, nonEmpty } from '../lib/schema'
 import { ADAPTERS_YML, configWhere, resolvePath } from './yaml'
 
 /**
@@ -28,7 +28,8 @@ const Block = mapping(
   }),
 )
 
-const Target = v.pipe(
+/** One harness's `mcp:` block, rejecting a shape no adapter could use. */
+export const McpBlock = v.pipe(
   Block,
   // A union says only that the shape is wrong, so the one target it found is
   // named here, and a block naming two says which two.
@@ -51,11 +52,6 @@ const Target = v.pipe(
     } as McpConfig
   }),
 )
-
-/** Read one harness's `mcp:` block, rejecting a shape no adapter could use. */
-export function parseMcpConfig(harness: string, raw: unknown): McpConfig {
-  return parseWith(`${WHERE}: ${harness} mcp`, Target, raw)
-}
 
 /** The one target a harness was configured with, when the adapter needs it. */
 export function mcpTarget(

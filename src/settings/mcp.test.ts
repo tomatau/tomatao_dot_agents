@@ -2,10 +2,16 @@ import { describe, expect, test } from 'bun:test'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { McpConfig } from './mcp'
-import { mcpTarget, parseMcpConfig } from './mcp'
+import { parseAdaptersConfig } from './adapters'
+import { mcpTarget } from './mcp'
 
 const NEEDS_ONE =
-  'config/adapters[.local].yml: cursor mcp: needs exactly one of `scope`, `home`, or `file`'
+  'config/adapters[.local].yml: cursor.mcp: needs exactly one of `scope`, `home`, or `file`'
+
+/** `harness`'s mcp block, read as `config/adapters.yml` reads it. */
+function parseMcpConfig(harness: string, raw: unknown) {
+  return parseAdaptersConfig({ [harness]: { mcp: raw } })[harness]!.mcp
+}
 
 describe('reading a harness mcp block', () => {
   test.each([
@@ -27,7 +33,7 @@ describe('reading a harness mcp block', () => {
 
   test('rejects a target that is present but empty', () => {
     expect(() => parseMcpConfig('cursor', { file: '   ' })).toThrow(
-      'config/adapters[.local].yml: cursor mcp: file: must not be empty',
+      'config/adapters[.local].yml: cursor.mcp.file: must not be empty',
     )
   })
 

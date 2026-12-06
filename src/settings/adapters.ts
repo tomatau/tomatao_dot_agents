@@ -1,7 +1,6 @@
-import type { McpConfig } from './mcp'
 import * as v from 'valibot'
 import { mapping, nonEmpty, parseWith } from '../lib/schema'
-import { parseMcpConfig } from './mcp'
+import { McpBlock } from './mcp'
 import { ADAPTERS_YML, configWhere, readConfigYaml, resolvePath } from './yaml'
 
 const WHERE = configWhere(ADAPTERS_YML)
@@ -62,8 +61,8 @@ const Harness = v.strictObject({
   enabled: v.optional(v.boolean()),
   personalisation: v.optional(v.array(Link)),
   skills: v.optional(Skills),
-  /** Read by `parseMcpConfig`, which names its own faults per harness. */
-  mcp: v.optional(v.unknown()),
+  /** Pinning settings for this harness. */
+  mcp: v.optional(McpBlock),
   models: v.optional(Models),
 })
 
@@ -90,21 +89,22 @@ const Adapters = v.pipe(
         })
     }
   }),
+  // A harness's adapter is its own name unless it says otherwise.
+  v.transform(harnesses =>
+    Object.fromEntries(
+      Object.entries(harnesses).map(([name, cfg]) => [
+        name,
+        { ...cfg, adapter: cfg.adapter ?? name },
+      ]),
+    ),
+  ),
 )
 
 /** Every path, file, or link an adapter wants from the settings file. */
-export type AdaptersConfig = Record<string, HarnessConfig>
+export type AdaptersConfig = v.InferOutput<typeof Adapters>
 
 /** One harness's slice of `config/adapters.yml`. */
-export type HarnessConfig = Omit<
-  v.InferOutput<typeof Harness>,
-  'adapter' | 'mcp'
-> & {
-  /** The adapter that serves this entry. */
-  adapter: string
-  /** Pinning settings for this harness, from its own block. */
-  mcp?: McpConfig
-}
+export type HarnessConfig = AdaptersConfig[string]
 
 /** `harness -> link list`, the shape the skill-link planner works over. */
 export type HarnessLinks = Record<string, SkillLink[]>
@@ -118,20 +118,9 @@ export type AdapterLink = v.InferOutput<typeof Link>
 /** A link into `skills/`, with rules only a skill link needs. */
 export type SkillLink = v.InferOutput<typeof SkillLink>
 
-/** Read every harness the file lists, each with its mcp block's own faults named. */
+/** Read every harness the file lists. */
 export function parseAdaptersConfig(value: unknown): AdaptersConfig {
-  const declared = parseWith(WHERE, Adapters, value ?? {})
-  return Object.fromEntries(
-    Object.entries(declared).map(([name, cfg]) => {
-      const { mcp, ...rest } = cfg
-      const harness: HarnessConfig = {
-        ...rest,
-        adapter: cfg.adapter ?? name,
-        mcp: mcp === undefined ? undefined : parseMcpConfig(name, mcp),
-      }
-      return [name, harness]
-    }),
-  )
+  return parseWith(WHERE, Adapters, value ?? {})
 }
 
 /** Every harness the file lists, enabled or not — what bootstrap asks about. */
