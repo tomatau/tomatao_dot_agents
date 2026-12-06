@@ -12,10 +12,12 @@ description: >-
 
 ## Standards
 
-The standards are the user's preference notes. Do not restate them here.
-Before starting, recall the coding and software-design preferences from
-`shared-memory-profile`. If that is unavailable, read `preferences/coding/` and
-`preferences/software-design/` in the vault.
+The standards are the user's preference notes. Do not restate them here. Before
+starting, search `shared-search`'s `coding-preferences` index for the coding
+and software-design preferences, and read each note you rely on in full with
+`get`; its examples sit at the end. A memory recall returns summaries without
+them. If the index is unavailable, read `tomatao/preferences/coding/` and
+`tomatao/preferences/software-design/` in the vault.
 
 ## Scope
 
