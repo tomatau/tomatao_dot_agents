@@ -32,13 +32,14 @@ Identify the call site where the changed code first executes. When the change
 is reached from several independent call sites, draw one tree per call site, in
 the order the tour will take them.
 
-Deliver in ONE message:
+Deliver in one message:
 
 1. At most five bullets: what changed and why (state intent explicitly; say
    when you are inferring rather than knowing).
-2. One plain-text diagram of the NEW code flow starting at that call site,
-   inside a fenced code block. Never Mermaid or other markup — it must render
-   readably in any terminal or agent. Draw a tree with box-drawing characters:
+2. One plain-text diagram of the code flow after the change, starting at
+   that call site, in a fenced `text` block. Plain text renders readably in
+   any terminal or agent, where Mermaid and other markup may not. Draw a tree
+   with box-drawing characters:
    - Root is the call site. Each node: `name  (file:line)` followed by a short
      annotation of its observable effect.
    - Encode whichever of these the code actually exhibits; omit categories the
@@ -83,8 +84,8 @@ Then ask: "Ready for the walkthrough, questions first?" and wait.
 ## Phase 2 — Step-by-step tour
 
 Walk the diagram top-down, starting at the caller that initiates the changed
-behaviour rather than the file with the largest diff. Exactly ONE step per
-message:
+behaviour rather than the file with the largest diff. Give one step per
+message, so I can question each step before the next one arrives:
 
 - Quote the relevant snippet(s) with `file:line` references: the lines that
   changed or that show the handoff, not the boilerplate around them
@@ -115,7 +116,6 @@ When one call site's flow is finished, say so and ask before starting the next.
 
 ## Rules
 
-- Never batch multiple steps into one message
 - Answer questions fully before resuming; resume at the exact step we left
 - A question about the current step keeps us on that step; it is not
   permission to move on
