@@ -104,11 +104,11 @@ describe('a harness that takes only some skills', () => {
 })
 
 describe('a harness that mounts its skills', () => {
-  const mountsFor = (adapter: string) =>
+  // Each harness is served by the adapter it is named after.
+  const mountsFor = (harness: string) =>
     skillMounts(
       parseAdaptersConfig({
-        'hermes-coder': {
-          adapter,
+        [harness]: {
           skills: [
             {
               dest: '/profile/agents-skills/',
@@ -125,7 +125,7 @@ describe('a harness that mounts its skills', () => {
 
     expect(mount.adapter.name).toBe('hermes')
     expect(mount).toMatchObject({
-      harness: 'hermes-coder',
+      harness: 'hermes',
       file: '/profile/config.yaml',
       dir: '/profile/agents-skills',
     })
@@ -133,7 +133,7 @@ describe('a harness that mounts its skills', () => {
 
   test('rejects an adapter that cannot mount skills', () => {
     expect(() => mountsFor('claude')).toThrow(
-      'config/adapters[.local].yml: hermes-coder skills: adapter `claude` cannot mount skills',
+      'config/adapters[.local].yml: claude skills: adapter `claude` cannot mount skills',
     )
   })
 })
