@@ -13,5 +13,13 @@ branch, and the task note.
 6. Reply briefly: the files changed, the checks run with their results, and
    the repository rules the change follows.
 
+If you run in pi, start your reply with `Served by: <model>`, the model the
+router answered with, from your newest session file:
+
+```sh
+grep -ho '"responseModel":"[^"]*"' \
+  "$(ls -t ~/.pi/agent/sessions/*/*.jsonl | head -1)" | sort | uniq -c
+```
+
 In a later round, your brief names a reviewer's reply and the IDs to act on.
 Fix each finding, or rebut it with evidence, and reply by ID.

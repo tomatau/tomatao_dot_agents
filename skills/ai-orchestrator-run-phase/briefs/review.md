@@ -20,5 +20,13 @@ a task note or a commit range with the phase note.
 6. End with your verdict, by `references/verdict.md` in the folder above
    this file.
 
+If you run in pi, start your reply with `Served by: <model>`, the model the
+router answered with, from your newest session file:
+
+```sh
+grep -ho '"responseModel":"[^"]*"' \
+  "$(ls -t ~/.pi/agent/sessions/*/*.jsonl | head -1)" | sort | uniq -c
+```
+
 In a later round, your brief names the implementer's reply. Check its fixes
 and rebuttals against your earlier verdict, by ID.

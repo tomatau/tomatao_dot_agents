@@ -27,6 +27,10 @@ Leave `mode` as `async`. The worker's completion wakes you; do not poll. Then
 read its result with `task_status(taskId)`, and save it to a file in the
 run's results directory, so the next worker reads it by path.
 
+T3 wakes you only when a round ends, and cannot time a running worker out,
+so check the task's time limit then: a worker past it has stalled, and the
+next round goes to a stepped-up worker.
+
 ## Send the next round
 
 1. **Implementer:** send the findings to the same worker with

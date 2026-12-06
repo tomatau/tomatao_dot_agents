@@ -76,8 +76,9 @@ rex capture -b worker-1 --trim > "$results/<task>-<round>.md"
 - **Claude Code's and pi's replies** are the slot's pane text, after any
   warnings, so the last line saves it.
 - **Codex's reply** is its `-o` file already; leave out the last line.
-- The wait prints `{"exit_code": …, "block_id": …}`. After the timeout it
-  fails and leaves the worker running.
+- The wait's `timeout` is the seconds left of the task's time limit. It
+  prints `{"exit_code": …, "block_id": …}`, or after the timeout fails and
+  leaves the worker running: stop it, by "Stop a worker".
 
 Rounds that begin together start in one `slots-start.lua` call, since
 separate calls run at once and could each open a column of slots; wait for

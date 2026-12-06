@@ -53,7 +53,7 @@ run(task) -> Done | Blocked:
         fixes = verdict.findings + the points settled as apply
         if no fixes: break                # notes wait for the sweep
         set(task, Doing); work = implementer.fix(fixes)
-        if the round made no progress:
+        if the worker stalled:              # by "Step up"
             if step_up(the stalled worker) is ceiling: return blocked(task)
             redo the stalled step with the stepped-up worker; use its result
     commit(task)
@@ -137,6 +137,11 @@ step_up(worker) -> stepped | ceiling:
     return stepped                     # order in references/models.md
 ```
 
+A worker has stalled when a round makes no progress, or when its rounds on
+the task have run past the limit for the task's size: 10 minutes for a small
+task, 15 for a medium one, and 20 for a large one. Check it as each round
+ends, and, where your host can, stop a worker that runs out of time mid-round.
+
 ## Brief
 
 Workers read their instructions from this skill's `briefs/`, and find the
@@ -164,6 +169,7 @@ Task: <task note path>.                    # a branch review: Range: <base>..HEA
 | The reviewer leaves open whether to export a type, and nothing needs it. | Ask the reviewer to settle it; if it cannot, `log` it and commit the task.                 |
 | No spec or peer decides a detail, such as a loading cursor.              | `log` it, and keep the detail as it is.                                                    |
 | A repo doc already answers a question, such as a state-token rule.       | `apply`: brief the implementer to follow the doc.                                          |
+| A `pi` implementer has spent 15 minutes on a medium task.                | Stop it, and step up: the time limit makes it stalled.                                     |
 | The two workers still dispute a required fallback after a rebuttal.      | `block` the task and the tasks that depend on it; carry on with the rest.                  |
 | The verdict has notes and no findings.                                   | Commit, and log the notes on the task for the sweep.                                       |
 | A reviewer's finding names no line, check, or rule it breaks.            | Treat it as a note: log it for the sweep.                                                  |
@@ -179,7 +185,16 @@ Task: <task note path>.                    # a branch review: Range: <base>..HEA
 ## Keep it concise
 
 1. A task note is a title, a "done when" line, a status, and its log.
-2. A log row is a datetime (`YYYY-MM-DDTHH:mm`) and about three words.
+2. A log row is the time, from `date +%Y-%m-%dT%H:%M` as you write it, and
+   about three words. A row about a worker adds its provider and model; for
+   a `pi` route, also the model the router served, from the `Served by:`
+   line its reply starts with:
+
+   ```text
+   - 2026-12-06T09:14 Doing, claudeAgent claude-sonnet-5-5
+   - 2026-12-06T09:20 Review, pi free-high (gemini-4-hydrogen)
+   ```
+
 3. An open point is one log row.
 4. The hand-over lists only what the person must decide or check.
 
