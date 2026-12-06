@@ -33,11 +33,13 @@ for task in tasks, in order:
     if task or a task it depends on is Blocked:
         set(task, Blocked); continue
     run(task)
-repeat:                                  # the final review
-    if base..HEAD is empty: break
-    findings = fresh branch reviewer checks base..HEAD against "Passes when"
-    if no findings: break
-    if run(new task from findings) is Blocked: break
+if notes are logged on Done tasks:       # the sweep
+    run(task: apply those notes)
+if base..HEAD has commits:               # the final review, two rounds at most
+    verdict = branch reviewer checks base..HEAD against "Passes when"
+    if verdict.findings and run(task from verdict.findings) is Done:
+        verdict = the same reviewer re-checks that task's commits
+    log verdict.notes, and any findings left, for the hand-over
 hand_over()
 
 run(task) -> Done | Blocked:
@@ -48,8 +50,9 @@ run(task) -> Done | Blocked:
         set(task, Review); verdict = reviewer.check(work, full passes)
         outcomes = settle(point) for each open point in verdict
         if any outcome is block: return blocked(task)
+        log verdict.notes on the task
         fixes = verdict.findings + the points settled as apply
-        if no fixes: break                # logged points need no fix
+        if no fixes: break                # notes wait for the sweep
         set(task, Doing); work = implementer.fix(fixes)
         if the round made no progress:
             if step_up(the stalled worker) is ceiling: return blocked(task)
@@ -81,18 +84,24 @@ blocked(task) -> Blocked:
    uncommitted. Starting the run is the person's approval for these commits on
    the phase's local branch. Pushing, and any commit elsewhere, waits for the
    person's approval.
-5. **Final review.** Once no task can move, have a fresh worker review the
-   whole branch, `base..HEAD`, against the phase's "Passes when" lines. It
-   is always a strong model, by `references/models.md`, from the provider
-   that implemented fewest tasks among those that offer one, or on a tie, a
-   provider other than the last implementer's. Its findings become a task.
-   Repeat until a branch review finds nothing. Go straight to the hand-over
-   when the branch has no phase commits, or the findings' task is `Blocked`.
-6. **Hand over.** List only what the person must decide or check: blocked
-   tasks with their decisions and stashes, logged points, and "Passes when"
-   lines that blocked work leaves unmet.
+5. **Sweep.** Once no task can move, gather the notes logged on `Done` tasks
+   into one task, and run it. The implementer applies each note or says why
+   not; a note it skips stays logged. Notes from the sweep's own review, and
+   from the final review, go to the hand-over.
+6. **Final review.** Have a fresh worker review the whole branch,
+   `base..HEAD`, against the phase's "Passes when" lines. It is always a
+   strong model, by `references/models.md`, from the provider that
+   implemented fewest tasks among those that offer one, or on a tie, a
+   provider other than the last implementer's. Its findings become one task.
+   The same reviewer then re-checks only that task's commits, against its
+   earlier findings by ID; that second round is the last. Skip the final
+   review when the branch has no phase commits.
+7. **Hand over.** List only what the person must decide or check: blocked
+   tasks with their decisions and stashes, logged points, notes left after the
+   sweep, findings the final review left, and "Passes when" lines that blocked
+   work leaves unmet.
 
-Keep going until step 6, and follow the person's instructions mid-run. A
+Keep going until step 7, and follow the person's instructions mid-run. A
 message from the person is answered, then the loop carries on, unless they
 ask you to pause.
 
@@ -145,32 +154,36 @@ Each brief is self-contained, because a fresh worker sees no history.
    1. Run each skill as a full pass: the repository's rules and docs,
       including its commit and release rules, `codebase-consistency`,
       `code-quality-standard`, and `testing-standard`.
-   2. Report findings by pass, each with its file and line.
+   2. End with a verdict, by `references/verdict.md`.
    3. Settle open points by `settle`, citing the source.
 
    Add your own concerns to the passes; the full passes always run.
-3. **Later rounds:** the findings to fix, or to re-check with the
-   implementer's response. A host that resumes a worker sends only these; a
-   fresh worker gets the full brief as well.
+
+3. **Later rounds:** the findings to fix by ID, or to re-check with the
+   implementer's response to each. A host that resumes a worker sends only
+   these; a fresh worker gets the full brief and the earlier verdict as well.
 4. **Branch reviewer:** `base..HEAD` and the phase's "Passes when" lines, with
-   the reviewer's passes.
+   the reviewer's passes and verdict.
 
 ## Examples
 
-| Situation                                                                | Route                                                                                       |
-| :----------------------------------------------------------------------- | :------------------------------------------------------------------------------------------ |
-| The reviewer supplies exact wording for one line.                        | The implementer applies it; the reviewer re-checks the task with its full passes.           |
-| The reviewer leaves open whether to export a type, and nothing needs it. | Ask the reviewer to settle it; if it cannot, `log` it and commit the task.                  |
-| No spec or peer decides a detail, such as a loading cursor.              | `log` it, and keep the detail as it is.                                                     |
-| A repo doc already answers a question, such as a state-token rule.       | `apply`: brief the implementer to follow the doc.                                           |
-| The two workers still dispute a required fallback after a rebuttal.      | `block` the task and the tasks that depend on it; carry on with the rest.                   |
-| The review passes with optional nits.                                    | Commit, and log the nits on the task.                                                       |
-| Three tasks are `Done` and two are `Blocked`.                            | Run the final review on the three tasks' commits, then hand over the two decisions.         |
-| The final review finds a docs rule broken in a committed task.           | Its findings become a task; then review the whole branch again.                             |
-| Every task is `Blocked`, so nothing was committed.                       | Skip the final review, and hand over.                                                       |
-| The task made from final-review findings is itself `Blocked`.            | Stop the final review, and hand over its decision.                                          |
-| The person asks for a follow-up after its task is `Done`.                | It becomes a new task with fresh workers.                                                   |
-| The person tells you to make a change yourself.                          | Make it; a worker from a different provider reviews it with full passes before you commit.  |
+| Situation                                                                | Route                                                                                      |
+| :----------------------------------------------------------------------- | :----------------------------------------------------------------------------------------- |
+| The reviewer supplies exact wording for one line.                        | The implementer applies it; the reviewer re-checks the task with its full passes.          |
+| The reviewer leaves open whether to export a type, and nothing needs it. | Ask the reviewer to settle it; if it cannot, `log` it and commit the task.                 |
+| No spec or peer decides a detail, such as a loading cursor.              | `log` it, and keep the detail as it is.                                                    |
+| A repo doc already answers a question, such as a state-token rule.       | `apply`: brief the implementer to follow the doc.                                          |
+| The two workers still dispute a required fallback after a rebuttal.      | `block` the task and the tasks that depend on it; carry on with the rest.                  |
+| The verdict has notes and no findings.                                   | Commit, and log the notes on the task for the sweep.                                       |
+| A reviewer's finding names no line, check, or rule it breaks.            | Treat it as a note: log it for the sweep.                                                  |
+| Five `Done` tasks logged notes.                                          | One sweep task applies them all, before the final review.                                  |
+| Three tasks are `Done` and two are `Blocked`.                            | Run the final review on the three tasks' commits, then hand over the two decisions.        |
+| The final review finds a docs rule broken in a committed task.           | Its findings become a task; the same reviewer re-checks that task's commits.               |
+| The final review's second round still has findings.                      | Hand them over; start no third round.                                                      |
+| Every task is `Blocked`, so nothing was committed.                       | Skip the final review, and hand over.                                                      |
+| The task made from final-review findings is itself `Blocked`.            | Stop the final review, and hand over its decision.                                         |
+| The person asks for a follow-up after its task is `Done`.                | It becomes a new task with fresh workers.                                                  |
+| The person tells you to make a change yourself.                          | Make it; a worker from a different provider reviews it with full passes before you commit. |
 
 ## Keep it concise
 
