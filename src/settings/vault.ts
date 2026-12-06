@@ -5,9 +5,9 @@ import { mapping, nonEmpty, parseWith } from '../lib/schema'
 import {
   VAULT_YML,
   configWhere,
+  filePath,
   localConfigName,
   readConfigYaml,
-  resolvePath,
 } from './yaml'
 
 const WHERE = configWhere(VAULT_YML)
@@ -16,7 +16,7 @@ const NO_VAULT = `no vault declared: set \`dir\` in config/${localConfigName(VAU
 const Vault = mapping(
   v.strictObject({
     /** Where this machine keeps its vault; the local file declares it. */
-    dir: v.optional(v.pipe(nonEmpty, v.transform(resolvePath))),
+    dir: v.optional(filePath),
     /** Vault-relative path to the note declaring what is in sync scope. */
     syncConfig: nonEmpty,
     /** Vault-relative path to the note declaring what is searchable. */

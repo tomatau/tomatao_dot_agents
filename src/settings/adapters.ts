@@ -1,32 +1,26 @@
 import * as v from 'valibot'
 import { mapping, nonEmpty, parseWith } from '../lib/schema'
 import { McpBlock } from './mcp'
-import { ADAPTERS_YML, configWhere, readConfigYaml, resolvePath } from './yaml'
+import { ADAPTERS_YML, configWhere, filePath, readConfigYaml } from './yaml'
 
 const WHERE = configWhere(ADAPTERS_YML)
-
-/** An absolute or home-relative path, resolved like every other config path. */
-const path = v.pipe(
-  nonEmpty,
-  v.transform((p: string) => resolvePath(p)),
-)
 
 /** A file or directory this machine links into place rather than generates. */
 const Link = v.strictObject({
   /** Where the file should live, in absolute or `~` form. */
-  dest: path,
+  dest: filePath,
   /** What it should be a copy or link of. */
-  target: path,
+  target: filePath,
 })
 
 /** A link into `skills/`, with rules only a skill link needs. */
 const SkillLink = v.strictObject({
-  dest: path,
-  target: path,
+  dest: filePath,
+  target: filePath,
   /** The skills this link takes, rather than every skill in `skills/`. */
   only: v.optional(v.array(nonEmpty)),
   /** A harness config file that must mount `dest`. */
-  mount: v.optional(path),
+  mount: v.optional(filePath),
 })
 
 const SkillLinks = v.array(SkillLink)
@@ -51,7 +45,7 @@ const Skills = v.pipe(
 /** The model-list provider a harness reads, and the file that lists it. */
 const Models = v.strictObject({
   /** The config file that lists the model router as a provider. */
-  file: path,
+  file: filePath,
 })
 
 const Harness = v.strictObject({
@@ -76,16 +70,7 @@ const Adapters = v.pipe(
       const adapter = cfg.adapter ?? name
       if (!name.includes(adapter))
         addIssue({
-          path: [
-            {
-              type: 'object',
-              origin: 'value',
-              input: dataset.value,
-              value: cfg,
-              key: name,
-            },
-          ],
-          message: `the name must contain its adapter \`${adapter}\``,
+          message: `${name}: the name must contain its adapter \`${adapter}\``,
         })
     }
   }),

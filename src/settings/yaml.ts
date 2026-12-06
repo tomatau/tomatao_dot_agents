@@ -1,7 +1,9 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
+import * as v from 'valibot'
 import { overlay } from '../lib/overlay'
+import { nonEmpty } from '../lib/schema'
 import { REPO } from './paths'
 
 const CONFIG_DIR = join(REPO, 'config')
@@ -32,6 +34,9 @@ export function resolvePath(path: string): string {
   if (path.startsWith('/')) return path
   return join(REPO, path)
 }
+
+/** A path setting, resolved by `resolvePath`. */
+export const filePath = v.pipe(nonEmpty, v.transform(resolvePath))
 
 /** The gitignored file a machine writes beside `file` to adjust it for itself. */
 export const localConfigName = (file: string): string =>

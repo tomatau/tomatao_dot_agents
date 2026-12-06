@@ -1,12 +1,12 @@
 import * as v from 'valibot'
 import { mapping, nonEmpty, parseWith } from '../lib/schema'
-import { SEARCH_YML, configWhere, readConfigYaml, resolvePath } from './yaml'
+import { SEARCH_YML, configWhere, filePath, readConfigYaml } from './yaml'
 
 export const SEARCH_WHERE = configWhere(SEARCH_YML)
 
 const Index = v.strictObject({
   /** The fidx database to search. */
-  db: v.pipe(nonEmpty, v.transform(resolvePath)),
+  db: filePath,
   /** What the index holds, so an agent can pick the right one. */
   description: nonEmpty,
 })
