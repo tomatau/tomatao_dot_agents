@@ -10,7 +10,8 @@ description: >-
 # Run a phase
 
 You orchestrate one phase, from loading it to handing it over. Workers make
-every change to the repository.
+every change to the repository, so your context holds only the routing: you
+reread all of it on every turn.
 
 ## Roles
 
@@ -43,7 +44,7 @@ if base..HEAD has commits:               # the final review, two rounds at most
 hand_over()
 
 run(task) -> Done | Blocked:
-    implementer, reviewer = fresh workers, by pair(task)
+    implementer, reviewer = fresh workers, by pair(task)   # small contexts
     set(task, Doing); work = implementer.do(brief(task))
     repeat:
         set(task, Review); verdict = reviewer.check(work, full passes)
@@ -68,9 +69,9 @@ blocked(task) -> Blocked:
 ```
 
 1. **Load.** Read the phase note and the notes it links, including its method.
-   Read nothing else from the project's context. Start from a clean checkout
-   of the phase's branch, asking the person to clear any changes first. Note
-   the branch's `base` commit.
+   Read nothing else from the project's context; the phase links what the
+   run needs. Start from a clean checkout of the phase's branch, asking the
+   person to clear any changes first. Note the branch's `base` commit.
 2. **Identify.** Follow the method the phase links. Without one, have one
    provider propose tasks from the phase and the repository, and the other
    challenge them. Size each task to be worth a review of its own: merge
@@ -85,17 +86,19 @@ blocked(task) -> Blocked:
    the phase's local branch. Pushing, and any commit elsewhere, waits for the
    person's approval.
 5. **Sweep.** Once no task can move, gather the notes logged on `Done` tasks
-   into one task, and run it. The implementer applies each note or says why
-   not; a note it skips stays logged. Notes from the sweep's own review, and
-   from the final review, go to the hand-over.
+   into one task, and run it, so polish costs one review instead of a round
+   on each task. The implementer applies each note or says why not; a note
+   it skips stays logged. Notes from the sweep's own review, and from the
+   final review, go to the hand-over.
 6. **Final review.** Have a fresh worker review the whole branch,
    `base..HEAD`, against the phase's "Passes when" lines. It is always a
    strong model, by `references/models.md`, from the provider that
    implemented fewest tasks among those that offer one, or on a tie, a
    provider other than the last implementer's. Its findings become one task.
    The same reviewer then re-checks only that task's commits, against its
-   earlier findings by ID; that second round is the last. Skip the final
-   review when the branch has no phase commits.
+   earlier findings by ID; that second round is the last, because a fresh
+   review of a whole branch always finds something. Skip the final review
+   when the branch has no phase commits.
 7. **Hand over.** List only what the person must decide or check: blocked
    tasks with their decisions and stashes, logged points, notes left after the
    sweep, findings the final review left, and "Passes when" lines that blocked
@@ -157,8 +160,9 @@ Task: <task note path>.                    # a branch review: Range: <base>..HEA
    other worker's saved reply and the IDs to act on. A fresh worker in a
    later round also gets its earlier reply's path.
 2. **Replies** go to files in the run's results directory, by your host's
-   reference. Read only what you route: a reviewer's verdict, with
-   `<skill>/scripts/verdict <reply file>`, and an implementer's short report.
+   reference. Read only what you route, since all you read stays in your
+   context: a reviewer's verdict, with `<skill>/scripts/verdict <reply file>`,
+   and an implementer's short report.
 
 ## Examples
 
@@ -186,9 +190,10 @@ Task: <task note path>.                    # a branch review: Range: <base>..HEA
 
 1. A task note is a title, a "done when" line, a status, and its log.
 2. A log row is the time, from `date +%Y-%m-%dT%H:%M` as you write it, and
-   about three words. A row about a worker adds its provider and model; for
-   a `pi` route, also the model the router served, from the `Served by:`
-   line its reply starts with:
+   about three words. A remembered time drifts: one run's log ran two days
+   past its end. A row about a worker adds its provider and model; for a
+   `pi` route, also the model the router served, from the `Served by:` line
+   its reply starts with:
 
    ```text
    - 2026-12-06T09:14 Doing, claudeAgent claude-sonnet-5-5
@@ -210,9 +215,13 @@ Add a log row whenever a task changes status or settles a decision.
    A small, simple task takes a weak model on both sides; the skills and
    context help it succeed.
 2. Spread the work across providers, `pi` included: no provider implements,
-   or reviews, every task.
+   or reviews, every task. This keeps one plan from carrying all the reading,
+   and uses the free routes.
 3. The reviewer always comes from a different provider than the implementer.
-4. Step up only when a task stalls, by `step_up`.
+   Providers differ in strengths, focus and blind spots, and that
+   counter-pressure finds better outcomes than one provider alone.
+4. Step up only when a task stalls, by `step_up`. Cheap rounds are fine while
+   they move the task on.
 
 ## Hosts
 
