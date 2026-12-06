@@ -33,22 +33,37 @@ test('reads each index, resolving its database like other config paths', () => {
 })
 
 test.each([
-  ['a misspelt key', { indexs: {} }, 'unknown key `indexs`'],
+  ['a misspelt key', { indexs: {} }, 'indexs: Invalid key: Expected never'],
   [
     'a misspelt index setting',
     { indexes: { notes: { db: 'x.db', descripton: 'x' } } },
-    'index `notes`: unknown key `descripton`',
+    'indexes.notes.descripton: Invalid key: Expected never',
   ],
-  ['indexes as a list', { indexes: ['notes'] }, 'expected a mapping'],
+  ['the config as a list', [], 'config/search[.local].yml: must be a mapping'],
+  [
+    'indexes as a list of keys',
+    { indexes: ['notes'] },
+    'indexes: must be a mapping',
+  ],
+  [
+    'indexes as a list of entries',
+    { indexes: [{ db: 'x.db', description: 'x' }] },
+    'indexes: must be a mapping',
+  ],
   [
     'an index without a database',
     { indexes: { notes: { description: 'x' } } },
-    'index `notes`: missing `db`',
+    'indexes.notes.db: Invalid key: Expected "db" but received undefined',
+  ],
+  [
+    'an index with a blank database',
+    { indexes: { notes: { db: '   ', description: 'x' } } },
+    'indexes.notes.db: must not be empty',
   ],
   [
     'an index without a description',
     { indexes: { notes: { db: 'x.db' } } },
-    'index `notes`: missing `description`',
+    'indexes.notes.description: Invalid key: Expected "description"',
   ],
 ])('refuses %s', (_case, raw, message) => {
   // Act / Assert
@@ -59,6 +74,7 @@ test.each([
   ['nothing declared', undefined],
   ['an empty file', null],
   ['an empty `indexes`', { indexes: {} }],
+  ['a null `indexes`', { indexes: null }],
 ])('offers no indexes for %s', (_case, raw) => {
   expect(parseSearchIndexes(raw)).toEqual([])
 })
