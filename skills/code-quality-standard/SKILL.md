@@ -72,14 +72,20 @@ judgement beyond them.
 
 Treat these as blockers unless the author justifies them:
 
-- It keeps incidental complexity when a plausible simplification would delete it.
-- It adds ad-hoc branching to an existing flow.
-- It scatters feature checks across shared code.
+- It keeps incidental complexity when a plausible simplification would delete
+  it: every later change pays for complexity left in place.
+- It adds ad-hoc branching to an existing flow: each branch is one more path
+  every reader and test must follow.
+- It scatters feature checks across shared code: the feature can then be
+  understood, changed or removed only by finding every check.
 - It adds an abstraction, wrapper or cast-heavy contract that makes the design
-  more indirect.
+  more indirect: readers must pass through it to see what the code does, and
+  casts hide the type errors that would catch a mistake.
 - It duplicates a helper, or puts logic in the wrong layer, when a canonical
-  home exists.
-- It deviates from a preference note without a stated reason.
+  home exists: the copies drift apart, and the next author cannot tell which
+  to use.
+- It deviates from a preference note without a stated reason: a reviewer can't
+  judge a reason it can't see, so the deviation reads as an accident.
 
 ## Approval bar
 

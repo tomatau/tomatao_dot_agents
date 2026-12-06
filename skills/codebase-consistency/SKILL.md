@@ -131,12 +131,18 @@ locations, and proposals to spread an improvement.
 
 Treat these as blockers unless the author justifies them:
 
-- A decision made differently from its peers.
-- A local variant of a helper or pattern the peers share.
-- A new word for a concept the codebase already names.
-- A new file that ignores its template.
-- A change that works against a stated priority.
-- A change that copies its peers' form but works against the reason behind it.
+- A decision made differently from its peers: readers expect the peers'
+  decision, and later code copies whichever one it finds first.
+- A local variant of a helper or pattern the peers share: fixes to the shared
+  one miss it.
+- A new word for a concept the codebase already names: readers take two words
+  for two concepts, and the new word spreads with every use.
+- A new file that ignores its template: the template holds the project's
+  decisions for that kind of file.
+- A change that works against a stated priority: every convention serves the
+  priorities, so this outweighs any fit with peers.
+- A change that copies its peers' form but works against the reason behind
+  it: it looks consistent while losing what the convention is for.
 
 ## Approval bar
 

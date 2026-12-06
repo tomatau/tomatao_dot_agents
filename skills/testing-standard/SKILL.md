@@ -92,12 +92,19 @@ judgement beyond them, and say whether it was verified by running.
 
 Treat these as blockers unless the author justifies them:
 
-- A test that cannot fail.
-- A test with no ID and no bucket label.
-- A test coupled to implementation details its surface does not expose.
-- A stub or fixture named after one instance rather than its scenario.
-- An unexplained slow outlier.
-- A deviation from a preference note without a stated reason.
+- A test that cannot fail: it costs run time and gives false confidence,
+  and catches no regression.
+- A test with no ID and no bucket label: nothing says why it exists, so no
+  one can tell when to change or delete it.
+- A test coupled to implementation details its surface does not expose: it
+  breaks on refactors that keep the behaviour, and teaches people to ignore
+  failures.
+- A stub or fixture named after one instance rather than its scenario: the
+  next test reuses it for the wrong case, or can't find it.
+- An unexplained slow outlier: slow tests get run less often, and feedback is
+  meant to be near-instant.
+- A deviation from a preference note without a stated reason: a reviewer
+  can't judge a reason it can't see, so the deviation reads as an accident.
 
 ## Approval bar
 
