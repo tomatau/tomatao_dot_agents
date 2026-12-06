@@ -26,10 +26,8 @@ hand-over.
 
 ## Start a worker
 
-Write a self-contained brief. The worker sees no history, so name the
-repository, the phase and task note paths, the method, the skills to compose,
-and the "done when" line. Then start a round in the worker's slot, with its
-command:
+Write the brief by the skill's "Brief" section. Then start a round in the
+worker's slot, with its command:
 
 - **Claude Code:** make the session id yourself with `uuidgen`, lowercased,
   and keep it.
@@ -57,36 +55,33 @@ command:
    "<brief>"]
   ```
 
-Start every round that begins together in one call; separate calls run at
-once and could each open a column of slots. The first round in a slot makes
-it.
+The first round in a slot makes it. `slots-start.lua` starts nothing if an
+entry is malformed, its `cwd` is missing, or its slot is still running.
+
+## Run a round
+
+Run each round as one background shell command that starts the worker,
+waits for it, and saves its reply. Its exit wakes you; do not poll.
 
 ```sh
 rex do "$skill/scripts/rex/slots-start.lua" --args "$(
   jq -nc --arg cwd "$repo" --arg brief "$brief" \
     '{slots: [{name: "worker-1", cwd: $cwd, command: [...]}]}'
-)"
-```
-
-It starts nothing if an entry is malformed, its `cwd` is missing, or its
-slot is still running.
-
-## Wait
-
-Wait for each round with its own background shell command. Its exit wakes
-you; do not poll.
-
-```sh
+)" &&
 rex do "$skill/scripts/rex/slots-wait.lua" \
-  --args '{"slot":"worker-1","timeout":1800}'
+  --args '{"slot":"worker-1","timeout":1800}' &&
+rex capture -b worker-1 --trim > "$results/<task>-<round>.md"
 ```
-
-It prints `{"exit_code": …, "block_id": …}`. After the timeout it fails and
-leaves the worker running.
 
 - **Claude Code's and pi's replies** are the slot's pane text, after any
-  warnings: `rex capture -b worker-1 --trim`.
-- **Codex's reply** is its `-o` file.
+  warnings, so the last line saves it.
+- **Codex's reply** is its `-o` file already; leave out the last line.
+- The wait prints `{"exit_code": …, "block_id": …}`. After the timeout it
+  fails and leaves the worker running.
+
+Rounds that begin together start in one `slots-start.lua` call, since
+separate calls run at once and could each open a column of slots; wait for
+each in its own background command.
 
 ## Send the next round
 

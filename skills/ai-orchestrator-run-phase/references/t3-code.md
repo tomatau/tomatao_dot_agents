@@ -13,9 +13,7 @@ Call `orchestrator_capabilities` once per run. Use its provider ids, `codex`,
 
 Call `delegate_task` with:
 
-- `task`: a self-contained brief. The worker sees no history, so name the
-  repository, the phase and task note paths, the method, the skills to
-  compose, and the "done when" line.
+- `task`: the brief, by the skill's "Brief" section.
 - `target`: `providerInstanceId`, `model`, and any `options`, such as effort.
 - `role`: `implementation` or `review`.
 - `isolation`: leave it `shared` for one task at a time; use `worktree` when
@@ -26,7 +24,8 @@ Keep the returned `taskId` and child thread id.
 ## Wait
 
 Leave `mode` as `async`. The worker's completion wakes you; do not poll. Then
-read its result with `task_status(taskId)`.
+read its result with `task_status(taskId)`, and save it to a file in the
+run's results directory, so the next worker reads it by path.
 
 ## Send the next round
 
@@ -34,12 +33,11 @@ read its result with `task_status(taskId)`.
    `t3_thread_send(threadId, message)`. Its thread keeps the earlier context,
    which saves tokens. A send to a finished thread starts a fresh task there
    and returns a new `taskId`; wait for it as above.
-2. **Reviewer:** start a fresh `delegate_task` for each re-check. Its brief is
-   the full review brief, the earlier findings, and the implementer's
-   response.
+2. **Reviewer:** start a fresh `delegate_task` for each re-check. Its brief
+   names its earlier reply and the implementer's, by path.
 3. **Stepped-up worker:** start a fresh `delegate_task` with the new model and
-   effort. Its brief is the full brief, the open findings, and the
-   implementer's response to them.
+   effort. Its brief names the open findings' reply and the implementer's
+   response, by path.
 
 ## Stop a worker
 

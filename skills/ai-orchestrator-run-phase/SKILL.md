@@ -16,7 +16,7 @@ every change to the repository.
 
 1. **You** read the phase, write task notes and log rows, brief workers, route
    findings and decisions, commit passing work, and hand over. You write only
-   vault notes and git commits.
+   vault notes, git commits, and workers' saved replies.
 2. **The implementer** makes every change for one task, including one-line
    fixes and exact wording a reviewer supplies.
 3. **The reviewer** comes from a different provider. It checks the task with
@@ -139,31 +139,21 @@ step_up(worker) -> stepped | ceiling:
 
 ## Brief
 
-Each brief is self-contained, because a fresh worker sees no history.
+Workers read their instructions from this skill's `briefs/`, and find the
+rest in the repository and the vault. A brief only points to them:
 
-1. **Implementer:** the repository, branch, phase and task note paths, and
-   the "done when" line. Tell it to:
-   1. Read the repository's agent instructions and every doc beside them,
-      such as `docs/`, before changing code.
-   2. Compose its repository's skills with `codebase-consistency`,
-      `code-quality-standard`, `test-strategy`, and `testing-standard`.
-   3. Run the repository's checks.
-   4. Report the files changed, the checks run, and the repo rules the change
-      follows.
-2. **Reviewer:** the same paths, plus the work to check. Tell it to:
-   1. Run each skill as a full pass: the repository's rules and docs,
-      including its commit and release rules, `codebase-consistency`,
-      `code-quality-standard`, and `testing-standard`.
-   2. End with a verdict, by `references/verdict.md`.
-   3. Settle open points by `settle`, citing the source.
+```text
+Follow <skill>/briefs/implement.md.        # or briefs/review.md
+Repository: <path>, on branch <branch>.
+Task: <task note path>.                    # a branch review: Range: <base>..HEAD, Phase: <phase note path>
+```
 
-   Add your own concerns to the passes; the full passes always run.
-
-3. **Later rounds:** the findings to fix by ID, or to re-check with the
-   implementer's response to each. A host that resumes a worker sends only
-   these; a fresh worker gets the full brief and the earlier verdict as well.
-4. **Branch reviewer:** `base..HEAD` and the phase's "Passes when" lines, with
-   the reviewer's passes and verdict.
+1. **Later rounds** add one line: `Answer <reply file>: <IDs>`, naming the
+   other worker's saved reply and the IDs to act on. A fresh worker in a
+   later round also gets its earlier reply's path.
+2. **Replies** go to files in the run's results directory, by your host's
+   reference. Read only what you route: a reviewer's verdict, with
+   `<skill>/scripts/verdict <reply file>`, and an implementer's short report.
 
 ## Examples
 

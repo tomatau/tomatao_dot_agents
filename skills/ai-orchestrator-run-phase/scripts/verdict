@@ -1,0 +1,11 @@
+#!/bin/sh
+# Print the last fenced JSON block in a reviewer's reply: its verdict.
+#
+#   verdict <reply file>
+set -eu
+awk '
+  /^```json[[:space:]]*$/ { block = ""; inside = 1; next }
+  /^```[[:space:]]*$/     { if (inside) last = block; inside = 0; next }
+  inside                  { block = block $0 "\n" }
+  END                     { if (last == "") exit 1; printf "%s", last }
+' "$1"
