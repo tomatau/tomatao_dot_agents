@@ -43,8 +43,7 @@ if base..HEAD has commits:               # the final review, two rounds at most
 hand_over()
 
 run(task) -> Done | Blocked:
-    implementer = fresh worker, cheapest likely model
-    reviewer    = fresh worker, other provider
+    implementer, reviewer = fresh workers, by pair(task)
     set(task, Doing); work = implementer.do(brief(task))
     repeat:
         set(task, Review); verdict = reviewer.check(work, full passes)
@@ -74,8 +73,9 @@ blocked(task) -> Blocked:
    the branch's `base` commit.
 2. **Identify.** Follow the method the phase links. Without one, have one
    provider propose tasks from the phase and the repository, and the other
-   challenge them. Write each task as a `project-task` note under the phase,
-   status `Todo`.
+   challenge them. Size each task to be worth a review of its own: merge
+   small changes that are related, or touch the same files, into one task.
+   Write each task as a `project-task` note under the phase, status `Todo`.
 3. **Implement and review.** Run each task through `run`. A task whose
    decision waits on the person is `Blocked`, along with every task that
    depends on it; carry on with the independent tasks.
@@ -169,6 +169,7 @@ Each brief is self-contained, because a fresh worker sees no history.
 
 | Situation                                                                | Route                                                                                      |
 | :----------------------------------------------------------------------- | :----------------------------------------------------------------------------------------- |
+| The phase needs a doc line, a test row, and a prop rename in one file.   | Make them one task: one implementer, one review.                                           |
 | The reviewer supplies exact wording for one line.                        | The implementer applies it; the reviewer re-checks the task with its full passes.          |
 | The reviewer leaves open whether to export a type, and nothing needs it. | Ask the reviewer to settle it; if it cannot, `log` it and commit the task.                 |
 | No spec or peer decides a detail, such as a loading cursor.              | `log` it, and keep the detail as it is.                                                    |
@@ -200,12 +201,13 @@ Add a log row whenever a task changes status or settles a decision.
 
 ## Workers and models
 
-1. Use the cheapest model likely to make progress; the skills and context help
-   it succeed. Choose from `references/models.md`.
-2. Step up only when a task stalls, by `step_up`.
-3. The reviewer always comes from a different provider than the
-   implementer, and balances it: pair them by `references/models.md`. `pi`
-   is a provider of its own.
+1. Pair every implementer and reviewer by `pair` in `references/models.md`.
+   A small, simple task takes a weak model on both sides; the skills and
+   context help it succeed.
+2. Spread the work across providers, `pi` included: no provider implements,
+   or reviews, every task.
+3. The reviewer always comes from a different provider than the implementer.
+4. Step up only when a task stalls, by `step_up`.
 
 ## Hosts
 

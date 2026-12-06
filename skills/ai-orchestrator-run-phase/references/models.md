@@ -44,21 +44,36 @@ above.
 
 ## Pairing an implementer with a reviewer
 
-1. Give work to a free route whenever one is likely to finish it.
-2. Balance the pair: the cheaper the implementer, the stronger the reviewer,
-   scaled to the task's size and complexity.
-3. A strong model scores 45 or more at the effort it runs at. A cheap model
-   is any `free-` or `thrifty-` route, or one whose output costs $1 or less.
+Most tasks are small, and a weak model does them well, both implementing and
+reviewing: the skills, the repository's docs and the reviewer catch what it
+misses. Keep strong models for large or subtle work, and the final review.
+
+| Band   | Capability | Models                                                                                       |
+| :----- | :--------- | :------------------------------------------------------------------------------------------- |
+| weak   | under 30   | `free-tiny`, `free-low`, `thrifty-low`, `gpt-6-luna`, `claude-haiku-5-5`                     |
+| mid    | 30 – 44    | `free-mid`, `free-high`, `thrifty-mid`, `thrifty-high`, `gpt-6.1-terra`, `claude-sonnet-5-5` |
+| strong | 45 or more | `gpt-6.2-sol`, `claude-opus-5-5`                                                             |
 
 ```text
 pair(task) -> implementer, reviewer:
-    if task is small and simple:    return free route, cheap model
-    if a free route can finish it:  return free route, strong model
-    return strong model, cheap model
+    small and simple:  weak implementer,  weak reviewer
+    medium:            weak implementer,  mid reviewer;    or mid, weak
+    large or subtle:   mid implementer,   strong reviewer; or strong, mid
+    implementer = a free route in its band if one fits, else the paid
+                  provider that has implemented fewest tasks this run
+    reviewer    = another provider: the one that has reviewed fewest
+                  tasks this run with a model in the reviewer's band
 ```
 
-| Task                               | Implementer       | Reviewer           |
-| :--------------------------------- | :---------------- | :----------------- |
-| Rename a helper across three files | `pi` `free-low`   | `claude-haiku-5-5` |
-| Port twenty tests to a new runner  | `pi` `free-mid`   | `claude-opus-5-5`  |
-| Redesign a parser's error handling | `claude-opus-5-5` | `pi` `thrifty-mid` |
+The cheaper the implementer, the stronger the reviewer, scaled to the task's
+size and complexity. `pi` is a provider, and its routes count in the rotation.
+
+| Task                                         | Implementer         | Reviewer           | Why                                                                                                                                    |
+| :------------------------------------------- | :------------------ | :----------------- | :------------------------------------------------------------------------------------------------------------------------------------- |
+| Rename a helper across three files           | `pi` `free-low`     | `claude-haiku-5-5` | Small and rote: a free model does it, and a cheap check confirms no call site was missed.                                              |
+| Add a missing requirement row and its test   | `claude-haiku-5-5`  | `gpt-6-luna`       | Small: the neighbouring rows and tests show the pattern, so weak models on both sides can copy it.                                     |
+| Apply the sweep's notes                      | `gpt-6-luna`        | `pi` `free-low`    | Small: each note says what to change, so the review only checks that nothing broke.                                                    |
+| Port twenty tests to a new runner            | `pi` `free-mid`     | `gpt-6.1-terra`    | Medium: moving tests is rote but long, so a free model saves subscription tokens; a mid reviewer catches a test whose meaning changed. |
+| Align a component's root API with a peer's   | `gpt-6.1-terra`     | `pi` `free-high`   | Medium: matching the peer takes judgement, but the peer is the answer key, so a free reviewer can check against it.                    |
+| Redesign a parser's error handling           | `claude-sonnet-5-5` | `gpt-6.2-sol`      | Large: a mid model can write it, and its subtle failure paths need a strong reviewer.                                                  |
+| Change how focus moves between nested panels | `claude-opus-5-5`   | `gpt-6.1-terra`    | Large and subtle across components: a strong implementer gets it right first, and a mid reviewer checks it against the spec and tests. |
