@@ -36,6 +36,10 @@ providers:
   openrouter:
     vendor: openrouter
     keyEnv: OPENROUTER_API_KEY
+    # Left out: recursive/flint-v1.1:free, estimated 22. Respan Gateway 0.3.0
+    # fails a reply whose reasoning_tokens exceed its completion_tokens ("this
+    # format cannot represent the usage") and tries no other model. Most of
+    # Flint's replies do; ernie's do when cut off at max_tokens.
     models:
       - { model: baidu/ernie-5.5-flash-preview:free, score: 31.3 }
       - { model: particle-ai/particle-1:free, score: 28, estimated: true }
