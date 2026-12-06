@@ -1,4 +1,5 @@
-import { requireString, stringArray } from '../lib/parse'
+import * as v from 'valibot'
+import { mapping, nonEmpty, parseWith } from '../lib/schema'
 import { ADAPTERS_YML, configWhere, resolvePath } from './yaml'
 
 /**
@@ -10,7 +11,6 @@ export type McpTarget = { scope: string } | { home: string } | { file: string }
 
 const WHERE = configWhere(ADAPTERS_YML)
 const TARGETS = ['scope', 'home', 'file'] as const
-export const MCP_KEYS = [...TARGETS, 'enable']
 
 /** Settings for pinning MCP servers into one harness. */
 export type McpConfig = McpTarget & {
@@ -18,26 +18,43 @@ export type McpConfig = McpTarget & {
   enable?: string[]
 }
 
+/** Each target, and the ids to pin here when the block declares none of a kind. */
+const Block = mapping(
+  v.strictObject({
+    scope: v.optional(nonEmpty),
+    home: v.optional(nonEmpty),
+    file: v.optional(nonEmpty),
+    enable: v.optional(v.array(v.string()), []),
+  }),
+)
+
+const Target = v.pipe(
+  Block,
+  // A union says only that the shape is wrong, so the one target it found is
+  // named here, and a block naming two says which two.
+  v.rawCheck(({ dataset, addIssue }) => {
+    if (!dataset.typed) return
+    const found = TARGETS.filter(key => dataset.value[key] !== undefined)
+    if (found.length !== 1)
+      addIssue({
+        message:
+          'needs exactly one of `scope`, `home`, or `file`' +
+          (found.length ? ` (found ${found.join(', ')})` : ''),
+      })
+  }),
+  v.transform(mcp => {
+    const [key] = TARGETS.filter(k => mcp[k] !== undefined)
+    const target = mcp[key]!
+    return {
+      [key]: key === 'scope' ? target : resolvePath(target),
+      enable: mcp.enable,
+    } as McpConfig
+  }),
+)
+
 /** Read one harness's `mcp:` block, rejecting a shape no adapter could use. */
-export function parseMcpConfig(
-  harness: string,
-  raw: Record<string, unknown>,
-): McpConfig {
-  const where = `${WHERE}: ${harness} mcp`
-  const given = TARGETS.filter(key => raw[key] !== undefined)
-  if (given.length !== 1) {
-    throw new Error(
-      `${where} needs exactly one of \`scope\`, \`home\`, or \`file\`` +
-        (given.length ? ` (found ${given.join(', ')})` : ''),
-    )
-  }
-  const [key] = given
-  const value = requireString(where, raw, key)
-  const target = key === 'scope' ? value : resolvePath(value)
-  return {
-    [key]: target,
-    enable: stringArray(where, raw, 'enable'),
-  } as McpConfig
+export function parseMcpConfig(harness: string, raw: unknown): McpConfig {
+  return parseWith(`${WHERE}: ${harness} mcp`, Target, raw)
 }
 
 /** The one target a harness was configured with, when the adapter needs it. */
