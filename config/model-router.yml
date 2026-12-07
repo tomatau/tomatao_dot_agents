@@ -91,7 +91,10 @@ routes:
   free-tiny: { band: tiny, tiers: [free] }
   free-low: { band: low, tiers: [free] }
   free-mid: { band: mid, tiers: [free] }
-  free-high: { band: high, tiers: [free] }
+  # Off while its two models are unreliable: Gemini 4 Hydrogen often returns
+  # 503 for high demand, and NVIDIA's step-5-preview writes tool calls as
+  # text, so agents stall.
+  # free-high: { band: high, tiers: [free] }
 
 # Routes naming their targets outright, outside the bands.
 pinned:
