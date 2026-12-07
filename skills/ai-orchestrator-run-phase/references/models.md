@@ -37,7 +37,6 @@ above.
 | `pi`     | `model-router/free-tiny`    | 14         | free only  |
 | `pi`     | `model-router/free-low`     | 23         | free only  |
 | `pi`     | `model-router/free-mid`     | 31         | free only  |
-| `pi`     | `model-router/free-high`    | 40         | free only  |
 | `pi`     | `model-router/thrifty-low`  | 23         | $1.25      |
 | `pi`     | `model-router/thrifty-mid`  | 31         | $3         |
 | `pi`     | `model-router/thrifty-high` | 40         | $3         |
@@ -48,11 +47,11 @@ Most tasks are small, and a weak model does them well, both implementing and
 reviewing: the skills, the repository's docs and the reviewer catch what it
 misses. Keep strong models for large or subtle work, and the final review.
 
-| Band   | Capability | Models                                                                                       |
-| :----- | :--------- | :------------------------------------------------------------------------------------------- |
-| weak   | under 30   | `free-tiny`, `free-low`, `thrifty-low`, `gpt-6-luna`, `claude-haiku-5-5`                     |
-| mid    | 30 – 44    | `free-mid`, `free-high`, `thrifty-mid`, `thrifty-high`, `gpt-6.1-terra`, `claude-sonnet-5-5` |
-| strong | 45 or more | `gpt-6.2-sol`, `claude-opus-5-5`                                                             |
+| Band   | Capability | Models                                                                          |
+| :----- | :--------- | :------------------------------------------------------------------------------ |
+| weak   | under 30   | `free-tiny`, `free-low`, `thrifty-low`, `gpt-6-luna`, `claude-haiku-5-5`        |
+| mid    | 30 – 44    | `free-mid`, `thrifty-mid`, `thrifty-high`, `gpt-6.1-terra`, `claude-sonnet-5-5` |
+| strong | 45 or more | `gpt-6.2-sol`, `claude-opus-5-5`                                                |
 
 ```text
 pair(task) -> implementer, reviewer:
@@ -74,6 +73,6 @@ size and complexity. `pi` is a provider, and its routes count in the rotation.
 | Add a missing requirement row and its test   | `claude-haiku-5-5`  | `gpt-6-luna`       | Small: the neighbouring rows and tests show the pattern, so weak models on both sides can copy it.                                     |
 | Apply the sweep's notes                      | `gpt-6-luna`        | `pi` `free-low`    | Small: each note says what to change, so the review only checks that nothing broke.                                                    |
 | Port twenty tests to a new runner            | `pi` `free-mid`     | `gpt-6.1-terra`    | Medium: moving tests is rote but long, so a free model saves subscription tokens; a mid reviewer catches a test whose meaning changed. |
-| Align a component's root API with a peer's   | `gpt-6.1-terra`     | `pi` `free-high`   | Medium: matching the peer takes judgement, but the peer is the answer key, so a free reviewer can check against it.                    |
+| Align a component's root API with a peer's   | `gpt-6.1-terra`     | `pi` `free-mid`    | Medium: matching the peer takes judgement, but the peer is the answer key, so a free reviewer can check against it.                    |
 | Redesign a parser's error handling           | `claude-sonnet-5-5` | `gpt-6.2-sol`      | Large: a mid model can write it, and its subtle failure paths need a strong reviewer.                                                  |
 | Change how focus moves between nested panels | `claude-opus-5-5`   | `gpt-6.1-terra`    | Large and subtle across components: a strong implementer gets it right first, and a mid reviewer checks it against the spec and tests. |
