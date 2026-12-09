@@ -13,10 +13,12 @@ export async function personalisationSourceRows(): Promise<Row[]> {
 }
 
 export async function renderRows(): Promise<Row[]> {
-  const sources = await listSources()
   const rows: Row[] = []
-  for (const adapter of await loadPersonalisationAdapters()) {
-    for (const check of await checkFreshness(adapter, sources)) {
+  for (const { adapter, profile } of await loadPersonalisationAdapters()) {
+    for (const check of await checkFreshness(
+      adapter,
+      await listSources(profile),
+    )) {
       rows.push({
         name: check.name,
         state: check.state,
@@ -28,10 +30,10 @@ export async function renderRows(): Promise<Row[]> {
 }
 
 export async function personalisationLinkRows(): Promise<Row[]> {
-  const sources = await listSources()
   const rows: Row[] = []
-  for (const adapter of await loadPersonalisationAdapters()) {
-    for (const check of await checkLinks({ links: adapter.links(sources) })) {
+  for (const { adapter, profile } of await loadPersonalisationAdapters()) {
+    const links = adapter.links(await listSources(profile))
+    for (const check of await checkLinks({ links })) {
       rows.push({
         name: adapter.name,
         state: check.state,

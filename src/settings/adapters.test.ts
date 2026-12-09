@@ -30,6 +30,7 @@ describe('reading the declared harnesses', () => {
     const config = parseAdaptersConfig({
       'cursor-warp': {
         adapter: 'warp',
+        profile: 'assistant',
         personalisation: [{ dest: '~/.cursor/rules', target: 'skills' }],
         skills: [
           { dest: '~/.cursor/AGENTS.md', target: 'skills', mount: 'config' },
@@ -41,6 +42,7 @@ describe('reading the declared harnesses', () => {
     expect(config['cursor-warp']).toEqual({
       adapter: 'warp',
       mcp: undefined,
+      profile: 'assistant',
       personalisation: [
         { dest: join(home, '.cursor/rules'), target: join(repo, 'skills') },
       ],
@@ -150,6 +152,11 @@ describe('refusing what no adapter could use', () => {
       'a link path that is blank',
       { claude: { personalisation: [{ dest: ' ', target: 'y' }] } },
       'claude.personalisation.0.dest: must not be empty',
+    ],
+    [
+      'personalisation naming no profile',
+      { claude: { personalisation: [{ dest: 'x', target: 'y' }] } },
+      'config/adapters[.local].yml: claude: personalisation needs a `profile`',
     ],
   ])('refuses %s', (_case, raw, message) => {
     // Act / Assert

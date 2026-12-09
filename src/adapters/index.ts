@@ -1,4 +1,8 @@
-import type { HarnessConfig, ModelsConfig } from '../settings/adapters'
+import type {
+  AdapterLink,
+  HarnessConfig,
+  ModelsConfig,
+} from '../settings/adapters'
 import type {
   AdapterLabel,
   McpAdapter,
@@ -29,20 +33,27 @@ import { mcp as zedMcp } from './zed/mcp'
 import { models as zedModels } from './zed/models'
 import { personalisation as zed } from './zed/personalisation'
 
+const PERSONALISATION: Record<
+  string,
+  (links: AdapterLink[]) => PersonalisationAdapter
+> = { antigravity, claude, codex, opencode, zed, cursor, warp, pi }
+
+/** A harness's personalisation adapter, with the profile whose notes it renders. */
+export interface HarnessPersonalisation {
+  adapter: PersonalisationAdapter
+  profile: string
+}
+
 export async function loadPersonalisationAdapters(): Promise<
-  PersonalisationAdapter[]
+  HarnessPersonalisation[]
 > {
   const config = await loadAdaptersConfig()
-  return [
-    antigravity(config.antigravity?.personalisation ?? []),
-    claude(config.claude?.personalisation ?? []),
-    codex(config.codex?.personalisation ?? []),
-    opencode(config.opencode?.personalisation ?? []),
-    zed(config.zed?.personalisation ?? []),
-    cursor(config.cursor?.personalisation ?? []),
-    warp(config.warp?.personalisation ?? []),
-    pi(config.pi?.personalisation ?? []),
-  ]
+  return Object.entries(PERSONALISATION).flatMap(([name, adapter]) => {
+    const cfg = config[name]
+    return cfg?.personalisation && cfg.profile
+      ? [{ adapter: adapter(cfg.personalisation), profile: cfg.profile }]
+      : []
+  })
 }
 
 const MCP: Record<

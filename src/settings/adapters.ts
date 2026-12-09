@@ -53,6 +53,8 @@ const Harness = v.strictObject({
   adapter: v.optional(nonEmpty),
   /** False when this machine does not use the harness. */
   enabled: v.optional(v.boolean()),
+  /** The `personalisation/` folder whose notes this harness renders. */
+  profile: v.optional(nonEmpty),
   personalisation: v.optional(v.array(Link)),
   skills: v.optional(Skills),
   /** Pinning settings for this harness. */
@@ -71,6 +73,17 @@ const Adapters = v.pipe(
       if (!name.includes(adapter))
         addIssue({
           message: `${name}: the name must contain its adapter \`${adapter}\``,
+        })
+    }
+  }),
+  // Which notes a harness renders is a choice, so a harness that renders
+  // any names its profile rather than falling back to one.
+  v.rawCheck(({ dataset, addIssue }) => {
+    if (!dataset.typed) return
+    for (const [name, cfg] of Object.entries(dataset.value)) {
+      if (cfg.personalisation && !cfg.profile)
+        addIssue({
+          message: `${name}: personalisation needs a \`profile\``,
         })
     }
   }),

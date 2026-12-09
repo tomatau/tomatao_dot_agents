@@ -7,7 +7,8 @@ import {
   writeFile,
 } from 'node:fs/promises'
 import { basename, dirname, extname, join } from 'node:path'
-import type { SourceFile } from '../adapters/types'
+import type { RenderedFile, SourceFile } from '../adapters/types'
+import type { Link } from '../lib/links'
 import { loadPersonalisationAdapters } from '../adapters/index'
 import { loadDeclaredHarnesses } from '../settings/adapters'
 import { PERSONALISATION_DIR, REPO } from '../settings/paths'
@@ -16,15 +17,17 @@ import { staleRenders } from './stale-renders'
 
 const FRONTMATTER = /^---\n[\s\S]*?\n---\n/
 
-export async function listSources(): Promise<SourceFile[]> {
-  const entries = await readdir(PERSONALISATION_DIR)
+/** The notes a profile renders: every `.md` its folder holds or links to. */
+export async function listSources(profile: string): Promise<SourceFile[]> {
+  const dir = join(PERSONALISATION_DIR, profile)
+  const entries = await readdir(dir)
   const files = entries.filter(f => f.endsWith('.md')).sort()
   if (files.length === 0) {
-    throw new Error(`no .md sources found in ${PERSONALISATION_DIR}`)
+    throw new Error(`no .md sources found in ${dir}`)
   }
   const sources: SourceFile[] = []
   for (const file of files) {
-    const raw = await readFile(join(PERSONALISATION_DIR, file), 'utf8')
+    const raw = await readFile(join(dir, file), 'utf8')
     sources.push({
       name: basename(file, extname(file)),
       content: raw.replace(FRONTMATTER, '').trim(),
@@ -41,14 +44,24 @@ export interface SourceCheck {
   state: SourceState
 }
 
+/** Every note in every folder: `sources/` and each profile alike. */
 export async function inspectSources(): Promise<SourceCheck[]> {
-  const entries = await readdir(PERSONALISATION_DIR, { withFileTypes: true })
+  const folders = (await readdir(PERSONALISATION_DIR, { withFileTypes: true }))
+    .filter(e => e.isDirectory())
+    .map(e => join(PERSONALISATION_DIR, e.name))
+    .sort()
+  const checks = await Promise.all(folders.map(inspectFolder))
+  return checks.flat()
+}
+
+async function inspectFolder(dir: string): Promise<SourceCheck[]> {
+  const entries = await readdir(dir, { withFileTypes: true })
   const files = entries
     .filter(e => e.name.endsWith('.md'))
     .sort((a, b) => a.name.localeCompare(b.name))
   return Promise.all(
     files.map(async entry => {
-      const path = join(PERSONALISATION_DIR, entry.name)
+      const path = join(dir, entry.name)
       if (entry.isSymbolicLink()) {
         try {
           await stat(path)
@@ -70,9 +83,10 @@ export function isEmptySource({ content }: SourceFile): boolean {
 }
 
 export async function renderPersonalisation(): Promise<void> {
-  const sources = await listSources()
-  const adapters = await loadPersonalisationAdapters()
-  const rendered = adapters.flatMap(adapter => adapter.render(sources))
+  const rendered: RenderedFile[] = []
+  for (const { adapter, profile } of await loadPersonalisationAdapters()) {
+    rendered.push(...adapter.render(await listSources(profile)))
+  }
   for (const file of rendered) {
     await mkdir(dirname(file.distPath), { recursive: true })
     await writeFile(file.distPath, file.content)
@@ -85,15 +99,20 @@ export async function renderPersonalisation(): Promise<void> {
 }
 
 export async function linkPersonalisation(): Promise<void> {
-  const sources = await listSources()
-  const adapters = await loadPersonalisationAdapters()
-  const wanted = adapters.flatMap(a => a.links(sources))
-
   // A harness switched off here keeps its declaration but gives up its links,
   // so the file nothing renders any more does not stay wired up.
   await reconcileLinks({
     destinations: personalisationDestinations(await loadDeclaredHarnesses()),
-    wanted,
+    wanted: await wantedPersonalisationLinks(),
     ownedRoot: REPO,
   })
+}
+
+/** The links every harness wants, each from its own profile's notes. */
+export async function wantedPersonalisationLinks(): Promise<Link[]> {
+  const wanted: Link[] = []
+  for (const { adapter, profile } of await loadPersonalisationAdapters()) {
+    wanted.push(...adapter.links(await listSources(profile)))
+  }
+  return wanted
 }

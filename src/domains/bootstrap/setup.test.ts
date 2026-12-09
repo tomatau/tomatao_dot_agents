@@ -44,9 +44,9 @@ async function fixture(name: string): Promise<string> {
     filter: source => !isLocalConfig(basename(source)),
   })
   await symlink(join(REPO, 'node_modules'), join(path, 'node_modules'))
-  await mkdir(join(path, 'personalisation'))
+  await mkdir(join(path, 'personalisation/assistant'), { recursive: true })
   await writeFile(
-    join(path, 'personalisation/instructions.md'),
+    join(path, 'personalisation/assistant/instructions.md'),
     'Fixture instructions\n',
   )
   await mkdir(join(path, 'hindsight'))

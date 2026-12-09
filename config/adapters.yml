@@ -1,4 +1,5 @@
 claude:
+  profile: assistant
   personalisation:
     - dest: '~/.claude/CLAUDE.md'
       target: dist/claude/CLAUDE.md
@@ -10,6 +11,7 @@ claude:
     enable: [shared-memory, project-memory, shared-search]
 
 codex:
+  profile: assistant
   personalisation:
     - dest: '~/.codex/AGENTS.md'
       target: dist/codex/AGENTS.md
@@ -19,6 +21,7 @@ codex:
     enable: [shared-memory, project-memory, shared-search]
 
 opencode:
+  profile: assistant
   personalisation:
     - dest: '~/.config/opencode/AGENTS.md'
       target: dist/opencode/AGENTS.md
@@ -28,6 +31,7 @@ opencode:
     enable: [shared-memory, project-memory, shared-search]
 
 zed:
+  profile: assistant
   personalisation:
     - dest: '~/.config/zed/AGENTS.md'
       target: dist/zed/AGENTS.md
@@ -39,6 +43,7 @@ zed:
     file: '~/.config/zed/settings.json'
 
 cursor:
+  profile: assistant
   personalisation:
     - dest: '~/.cursor/rules/'
       target: dist/cursor/rules/
@@ -50,6 +55,7 @@ cursor:
     enable: [shared-memory, project-memory, shared-search]
 
 warp:
+  profile: assistant
   personalisation:
     - dest: '~/.agents/AGENTS.md'
       target: dist/warp/AGENTS.md
@@ -58,6 +64,7 @@ warp:
     enable: [shared-memory, project-memory, shared-search]
 
 antigravity:
+  profile: assistant
   personalisation:
     - dest: '~/.gemini/config/AGENTS.md'
       target: dist/antigravity/AGENTS.md
@@ -67,6 +74,7 @@ antigravity:
     enable: [shared-memory, project-memory, shared-search]
 
 pi:
+  profile: assistant
   personalisation:
     - dest: '~/.pi/agent/AGENTS.md'
       target: dist/pi/AGENTS.md

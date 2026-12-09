@@ -1,5 +1,6 @@
 import type { Mode } from '../../lib/mode'
 import type { Asker } from '../../lib/prompt'
+import { loadPersonalisationAdapters } from '../../adapters/index'
 import { bold, dim } from '../../lib/colour'
 import { onPath } from '../../lib/shell'
 import { PERSONALISATION_DIR, REPO, displayPath } from '../../settings/paths'
@@ -71,10 +72,14 @@ export async function bootstrap({
   console.log(`\n${bold('converge')}`)
   await sync(mode, vault)
 
-  for (const note of (await listSources()).filter(isEmptySource)) {
-    console.log(
-      `${displayPath(`${PERSONALISATION_DIR}/${note.name}.md`)} says nothing yet`,
-    )
+  const profiles = new Set(
+    (await loadPersonalisationAdapters()).map(h => h.profile),
+  )
+  for (const profile of profiles) {
+    for (const note of (await listSources(profile)).filter(isEmptySource)) {
+      const path = `${PERSONALISATION_DIR}/${profile}/${note.name}.md`
+      console.log(`${displayPath(path)} says nothing yet`)
+    }
   }
   console.log(
     dim(

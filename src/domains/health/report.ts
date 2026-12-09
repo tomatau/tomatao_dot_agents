@@ -1,11 +1,10 @@
 import type { Row, Section } from '../../lib/report'
 import type { McpSources } from '../mcp/sources'
-import { loadPersonalisationAdapters } from '../../adapters/index'
 import {
   loadAdaptersConfig,
   loadDeclaredHarnesses,
 } from '../../settings/adapters'
-import { listSources } from '../personalisation'
+import { wantedPersonalisationLinks } from '../personalisation'
 import { personalisationDestinations, skillDestinations } from '../reconcile'
 import {
   nativeSkillHarnesses,
@@ -51,10 +50,6 @@ async function section(
  */
 async function retiredRows(): Promise<Row[]> {
   const declared = await loadDeclaredHarnesses()
-  const notes = await listSources()
-  const wantedNotes = (await loadPersonalisationAdapters()).flatMap(adapter =>
-    adapter.links(notes),
-  )
   const wantedSkills = Object.values(
     planSkillLinks({
       config: skillLinks(await loadAdaptersConfig()),
@@ -64,7 +59,7 @@ async function retiredRows(): Promise<Row[]> {
   return [
     ...(await retiredLinkRows({
       destinations: personalisationDestinations(declared),
-      wanted: wantedNotes,
+      wanted: await wantedPersonalisationLinks(),
     })),
     ...(await retiredLinkRows({
       destinations: skillDestinations(declared),

@@ -10,7 +10,7 @@ Before running setup, customise:
 | Extraction provider         | `hindsight/env.local`, copied from `hindsight/env.example` |
 | Vault location              | `config/vault.local.yml`, as `dir: ~/path/to/vault`        |
 | Vault sync and search scope | `config/vault.yml`                                         |
-| Shared instructions         | `personalisation/*.md`                                     |
+| Shared instructions         | `personalisation/<profile>/*.md`                           |
 | Skills                      | `skills/` — remove the ones you do not want                |
 | Memory banks                | `config/hindsight.yml`                                     |
 

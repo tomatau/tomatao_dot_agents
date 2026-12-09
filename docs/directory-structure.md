@@ -9,7 +9,7 @@ concern live in its topic doc ([personalisation](personalisation.md),
 ```
 ~/.agents/
 ├── config/          # declarative settings: what exists, and who gets it
-├── personalisation/ # CANONICAL personalisation sources
+├── personalisation/ # CANONICAL personalisation: sources/ and a folder per profile
 ├── skills/          # CANONICAL shared skills
 ├── mcp/             # CANONICAL MCP server definitions
 ├── dist/            # rendered output — committed so changes are reviewable
