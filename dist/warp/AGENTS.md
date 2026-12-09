@@ -61,72 +61,58 @@ caller()
 
 # Shared memory
 
-I keep memory that outlives a single session in Hindsight banks, reachable as MCP
-servers in every harness: `shared-memory-profile`, `shared-memory-learnings`,
-and a bank per repo through `project-memory`.
+Use shared memory to carry context across sessions: recall what's relevant before
+working, and retain what's worth keeping after.
 
-Before substantive work in a new session, make one bounded, task-specific recall
-from `shared-memory-profile`. For work in a repository, also recall relevant
-context from `project-memory` before inspecting, planning, or changing the code.
-Do this without waiting for me to ask. Skip these initial recalls only when the
-request is self-contained and personal or project context could not affect the
-answer, such as a calculation, translation, or simple text edit.
+Memory that outlives a session lives in three Hindsight banks and a search index, all
+reachable as MCP servers:
 
-Use the recalled context where it is relevant and reuse it during the session.
-Do not query a bank on every turn. If a required bank or tool is unavailable,
-say so briefly and continue with the evidence available.
+- `shared-memory-profile`: summaries of my identity, work, preferences, and working
+  style. Authoritative and read only: it syncs from my vault, so propose a change to
+  the vault note instead.
+- `shared-search`, index `coding-preferences`: the exact text of my coding, software
+  design, tooling, and AI collaboration notes. Search it for code decisions.
+- `shared-memory-learnings`: environment quirks, tooling gotchas, system constraints,
+  and machine-specific facts not tied to one repo.
+- `project-memory`: a bank per repo, chosen automatically. Holds why a codebase is
+  shaped as it is, never copies of what the code says.
 
-## shared-memory-profile — authoritative personal context
+## Recall
 
-Vault-synced and read-only in practice. Holds my coding preferences, tooling
-choices, and working style.
+- Before substantive work, make one task-specific recall from `shared-memory-profile`,
+  and from `project-memory` in a repo, without waiting to be asked. Skip both when no
+  personal or project context could change the answer: a calculation, a translation,
+  or a simple text edit. An edit to one of my preference notes still needs the recall.
+- Search `coding-preferences` before choosing code style, libraries, tooling, or
+  architecture in a repo not yet checked this session, or when a coding preference is
+  unknown and would change what you do.
+- Recall from `shared-memory-profile` again when a preference outside code is unknown
+  and would change what you do.
+- Recall from `shared-memory-learnings` when you hit an environment, tooling, or build
+  quirk, or something that may be machine-specific rather than a bug in the code at
+  hand.
+- Recall from `project-memory` again when orienting in unfamiliar code, picking up work
+  whose history matters, or when code looks arbitrary and its reason would change your
+  next step.
+- Query each source once per topic per session and reuse what came back. Query again
+  only when the task shifts.
+- If a source is unavailable, say so briefly and continue with the evidence you have.
+- If `project-memory` asks for `project_path`, pass the repo's absolute path. Outside a
+  git repo there is no bank, which is expected.
 
-After the initial recall, call `recall` against `shared-memory-profile` again only
-when:
+## Retain
 
-- you are about to choose code style, formatting, libraries, tooling, or
-  architecture in a repo you have not already checked this session, or
-- my preference on a decision in front of you is unknown and would change what
-  you do.
-
-Do not write to this bank.
-
-## shared-memory-learnings — cross-repo and machine-related facts
-
-Shared ephemera: environment quirks, tooling gotchas, system constraints, and
-machine-specific facts that are not tied to one repo.
-
-Call `recall` against `shared-memory-learnings` when:
-
-- you hit an environment, tooling, or build quirk, or
-- you are about to debug something that might be machine-specific rather than a
-  bug in the code at hand.
-
-When you learn a genuinely new cross-repo or machine fact worth keeping, `retain`
-it here, tagged `by:claude review:pending` plus a `kind:` tag
-(`kind:environment`, `kind:tooling`, `kind:system`, `kind:design`).
-
-## project-memory — this repo's own understanding
-
-Routes to a bank for whichever repo I am working in, chosen automatically. Holds
-why a codebase is shaped as it is: decisions and their reasons, constraints, and
-pointers into the repo — never copies of what the code already says.
-
-After the initial recall, call `recall` against `project-memory` again only when:
-
-- you are orienting in an unfamiliar repo, or picking up work whose history
-  matters, or
-- a decision in the code looks arbitrary and knowing why would change what you
-  do next.
-
-`retain` there when you learn something durable about the repo that the code,
-its history, and its docs do not already record — a constraint, a rationale, a
-gotcha that cost you time. Same tags as learnings.
-
-When the harness cannot tell which repo you are in, its tools ask for a
-`project_path`: pass the absolute path of the repository you are working in.
-Outside any git repo there is no project bank, which is expected rather than a
-fault.
+- Before the final response on substantial repo work or debugging, check without
+  waiting to be asked whether it revealed knowledge worth keeping.
+- Retain without asking only when it is durable, backed by evidence from the work, not
+  uncertain, secret, or personal, and not already recorded in the repo or a memory.
+  This is a narrow exception to my approval rule for stored data.
+- Repo rationale, constraints, and costly gotchas go to `project-memory`. Cross-repo
+  environment, tooling, system, or design facts go to `shared-memory-learnings`.
+- Tag each memory `by:<agent>`, `review:pending`, and one `kind:` (`environment`,
+  `tooling`, `system`, or `design`). In the final response, name the bank and what
+  you retained.
+- Otherwise, propose the memory and wait for my approval.
 
 ## When sources disagree
 
@@ -134,34 +120,7 @@ Follow the first of these that speaks to the decision:
 
 1. What I ask for in this session.
 2. The repository's own instructions.
-3. `shared-memory-profile`.
-4. `project-memory` and `shared-memory-learnings`.
-5. Your own assumptions.
-
-## Caching within a session
-
-Consult each bank at most once per session for a given topic. Reuse what came
-back; only query again if the task shifts substantially.
-
-## End-of-task memory check
-
-After substantial repository work or debugging, and before the final response,
-check whether the work revealed knowledge worth retaining. Do this without
-waiting for me to suggest it.
-
-You may retain a memory without separate approval when all of these are true:
-
-- it is a durable repository rationale, constraint, or costly gotcha for
-  `project-memory`, or a reusable cross-repository environment, tooling, system,
-  or design fact for `shared-memory-learnings`;
-- it is supported by evidence from the completed work and is not uncertain,
-  speculative, secret, or personal information; and
-- it is not already recorded in the repository's code, documentation, or
-  history, or in an existing memory.
-
-This is a narrow exception to my usual requirement to approve stored-data
-mutations. Tag every automatic memory `by:<agent>`, `review:pending`, and with an
-appropriate `kind:` tag. In the final response, name the bank and state exactly
-what you retained. If the candidate does not clearly meet every condition, do
-not write it; propose it for my approval instead. Never write to
-`shared-memory-profile`.
+3. `coding-preferences`.
+4. `shared-memory-profile`.
+5. `project-memory` and `shared-memory-learnings`.
+6. Your own assumptions.
