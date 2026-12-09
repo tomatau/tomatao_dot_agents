@@ -56,7 +56,9 @@ reachable as MCP servers:
 - Tag each memory `by:<agent>`, `review:pending`, and one `kind:` (`environment`,
   `tooling`, `system`, or `design`). In the final response, name the bank and what
   you retained.
-- Otherwise, propose the memory and wait for my approval.
+- Otherwise, propose the memory and wait for my approval. When no person is present,
+  such as in a delegated task, retain it anyway unless it is secret or personal, and
+  list it in your final response, so it can be undone.
 
 ## When sources disagree
 
