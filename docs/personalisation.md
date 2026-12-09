@@ -32,6 +32,8 @@ vault note (SoT), or a repo-owned note in personalisation/sources/
 
 - **Filename drives identity**: for cursor (one rule per source), the source
   filename becomes the rule filename _and_ its `description:` frontmatter.
+- **Order**: a profile renders its notes in filename order. Number a link,
+  such as `worker/1 Worker.md`, to put it first.
 - **Frontmatter is stripped** from sources before rendering — Obsidian
   properties are vault metadata, not agent instructions.
 - **Aggregating vs per-file adapters**: claude/codex/opencode fold all sources

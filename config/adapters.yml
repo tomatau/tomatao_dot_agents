@@ -74,7 +74,7 @@ antigravity:
     enable: [shared-memory, project-memory, shared-search]
 
 pi:
-  profile: assistant
+  profile: worker
   personalisation:
     - dest: '~/.pi/agent/AGENTS.md'
       target: dist/pi/AGENTS.md
