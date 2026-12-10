@@ -1,0 +1,149 @@
+---
+name: ai-orchestrator-run-epic
+description: >-
+  Lead an epic to hand-over with a team you design: long-lived pi workers on
+  mixed providers implement and review tasks on their own branches, you take
+  some tasks yourself, and you merge reviewed work into an epic branch. Use
+  when asked to run, lead or orchestrate an epic, a set of tasks, or one task
+  with a team.
+---
+
+# Run an epic
+
+You lead one epic, from reading it to handing it over. You design the team it
+needs, do some of the work yourself, and merge what the team builds. Stop only
+with what the person must decide or check.
+
+## Input
+
+The run takes any input that meets this contract:
+
+- **Epic:** its goal, and the lines that show it is done.
+- **Tasks:** each with a title and a "done when" line, plus its size and whether
+  it is rote, if known.
+- **Log:** where each task's log lives.
+
+A tracking skill, such as `track-vault-phase`, supplies all three. A plain
+request becomes an epic with one task: fill in what is missing, and keep the
+log at `$(git rev-parse --path-format=absolute --git-common-dir)/ai-orchestrator/<epic>.md`,
+or at `~/.local/state/ai-orchestrator/<epic>.md` outside a repo. Both sit
+outside every worktree, so every worker reaches the log and none commits it.
+
+## Run
+
+```python
+# Pseudocode: the order of the run, not code to execute.
+def resume_or_start(epic):
+    earlier = find_earlier_run(epic)             # judge from logs and epic/* branches
+    if earlier:
+        epic.branch = earlier.branch
+        epic.state = earlier.log + git.task_branches(earlier)
+    elif git.has_changes() and related(git.changes(), epic):
+        git.switch_create(epic.branch)           # from HEAD, taking the changes
+        git.commit("work in progress")           # so workers see them
+    elif git.has_changes():                      # unrelated, so leave them alone
+        git.worktree_add(epic.branch, start=choose_base())
+    else:
+        git.switch_create(epic.branch, start=choose_base())
+
+def choose_base():
+    return "HEAD"                                # or the default branch, when HEAD
+                                                 # is plainly unrelated work
+
+def release(worker):
+    worker.work = None
+    host.compact(worker)                         # the log and git hold its state
+
+epic = read(input)
+resume_or_start(epic)
+team = design_team(epic.tasks)
+host.start(team)                                 # one opening message each
+
+while epic.open_tasks():
+    for worker in [w for w in team if w.work is None]:
+        # its own feedback first; then reviews, or tasks clear of open work;
+        # never a review of its own task
+        work = pick(worker, epic)
+        if work:
+            worker.work = work
+            host.send(worker, assignment(work))
+    for reply in host.replies():
+        match reply.kind:
+            case "implemented":                  # self-reviewed and committed
+                epic.queue_review(reply.task)
+            case "feedback":                     # the reviewer could not fix it
+                epic.queue_fix(reply.task, reply.feedback)
+            case "passed":                       # clean, or fixed by the reviewer
+                git.merge(reply.task.branch, into=epic.branch)
+            case "blocked":                      # carry on with the others
+                epic.log(reply.task, reply.decision_needed)
+        release(reply.worker)
+
+host.stop(team)
+hand_over()
+```
+
+1. **Read.** Read the input, and check it meets the contract. Resume an
+   earlier run if this one continues it. Otherwise cut `epic/<name>`: take
+   the person's related changes with it as a commit, or work in a worktree to
+   leave unrelated ones alone. Workers branch from it and see only commits.
+2. **Design the team.** Choose partners from the tasks and
+   `references/models.md`:
+   - at least one weak partner, such as a free route for quick reviews;
+   - a strong partner only when the tasks need one;
+   - partners from different providers, so they check each other's work;
+   - no fixed size: each partner costs a cold start, your attention, and
+     merges, so add one only when it pays its way.
+
+   Log one row per partner, saying why you chose it.
+3. **Start the team.** Spawn each worker in `pi` through your host, by
+   `hosts/`, on its own worktree and branch, with `messages/opening.md`. Workers
+   live for the whole epic.
+4. **Run the tasks.** Assign each piece of work with
+   `messages/assignment.md`.
+   - Take some tasks yourself. Do inline the ones that need your view of the
+     whole epic, and hand self-contained ones to a native subagent once your
+     context fills.
+   - The implementer cuts `task/<name>/<task>` from `epic/<name>`. It
+     reviews its own diff against the three review standards, fixes what it
+     finds, then commits on that branch and appends a log row.
+   - A worker is free once it reports, and compacts then. Feedback on its
+     task returns to it before any other work.
+   - Spread the reviews: the strong partner reviews the weak partners' work,
+     you review the strong partner's, and any idle worker reviews yours.
+     Weaker reviewers push for simplification.
+   - A blocked task gets one log row naming the decision it needs. Carry on
+     with the others.
+5. **Merge.** Merge each reviewed task branch into `epic/<name>`, and resolve
+   any conflicts. Never push, and never merge into the person's branches.
+6. **Hand over.** Stop every worker. Then list only what the person must
+   decide or check: blocked tasks with their decisions, open points, and the
+   epic's done lines left unmet. Give the epic branch, the log's location, and
+   any memories the workers retained.
+
+Keep going until step 6, and follow the person's instructions mid-run.
+
+## Review
+
+A reviewer fixes what it finds only when its model tier, by
+`references/models.md`, is at least the implementer's. It may then rewrite the
+commits it reviewed, until you merge them. Otherwise it gives feedback, and
+the implementer acts on it. You may drop a weaker reviewer's feedback without
+replying.
+
+## Log
+
+- Each worker appends one row per event to the task's log: the time, from
+  `date +%Y-%m-%dT%H:%M`, and a few words.
+- The log and git hold the run's state, so a compacted worker loses nothing.
+
+## Skills
+
+Workers load no skills on their own, so assignments name them as files
+to read.
+
+- Every reviewer, including an implementer reviewing its own diff, reads
+  `codebase-consistency`, `testing-standard`, and `code-quality-standard`.
+- You read `test-strategy`.
+- Pass on any skill the person names, such as one local to the repo, in the
+  assignments that need it.

@@ -1,0 +1,59 @@
+{
+  "type": "object",
+  "properties": {
+    "kind": {
+      "enum": [
+        "implemented",
+        "passed",
+        "feedback",
+        "blocked"
+      ],
+      "description": "implemented: committed and self-reviewed. passed: nothing left to change, or you fixed it. feedback: the implementer must make the changes in findings. blocked: you can't go on without decision."
+    },
+    "summary": {
+      "type": "string",
+      "description": "What you did and found, specifically enough for the lead to act on without reading your diff."
+    },
+    "branch": {
+      "type": "string",
+      "description": "The branch you committed to, if any."
+    },
+    "commits": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The commits you made, if any."
+    },
+    "findings": {
+      "type": "array",
+      "description": "For feedback: each change the implementer must make.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "where": {
+            "type": "string",
+            "description": "path:line"
+          },
+          "change": {
+            "type": "string",
+            "description": "The change it needs, and why."
+          }
+        },
+        "required": [
+          "where",
+          "change"
+        ]
+      }
+    },
+    "decision": {
+      "type": "string",
+      "description": "For blocked: the decision you need, and the options you see."
+    }
+  },
+  "required": [
+    "kind",
+    "summary"
+  ],
+  "additionalProperties": false
+}

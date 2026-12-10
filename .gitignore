@@ -20,6 +20,7 @@ personalisation/*
 skills/*
 !skills/a11y-specs/
 !skills/ai-orchestrator-run-phase/
+!skills/ai-orchestrator-run-epic/
 !skills/code-quality-standard/
 !skills/codebase-consistency/
 !skills/cross-provider-review/
