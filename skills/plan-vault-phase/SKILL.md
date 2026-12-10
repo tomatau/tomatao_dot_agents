@@ -1,0 +1,71 @@
+---
+name: plan-vault-phase
+description: >-
+  Plan a phase of a vault project from a brief: write the phase note if it is
+  new, identify its work, and write each piece as a task note on the project's
+  board. Use when asked to plan a phase, break a brief into tasks, or fill a
+  phase's board.
+---
+
+# Plan a phase
+
+You turn a brief into a phase's tasks on its project's board. Your output is
+notes, the phase and its tasks, because whoever runs the phase designs its
+team and does the work.
+
+Notes live under `projects/<project>/` in the vault. Create each one from its
+template in `_system/templates/` with the `obsidian` CLI, so the vault's own
+templates set its date and tags. The CLI needs the app running:
+
+```sh
+obsidian templater:create-from-template template=_system/templates/<template> file=<path>
+obsidian property:set path=<path> name=<property> value=<value>
+obsidian append path=<path> content=<text>
+```
+
+If the CLI can't reach the app, write the file yourself, with the template's
+frontmatter filled as Templater would fill it.
+
+## 1. Phase
+
+Use the phase note the person names. Otherwise write one from the brief in
+`phases/`, by `project-phase.md`:
+
+- what to achieve, and why;
+- `Method: [[...]]`, when a method note in the project's `context/` fits;
+- `## Passes when`: a list of checks the person can make.
+
+Describe outcomes. The method and the repository hold how to reach them, and a
+second copy drifts.
+
+## 2. Identify
+
+Follow the phase's method. Without one, read the repository the project names,
+and find the gaps between it and what the phase must achieve.
+
+Size each task to be worth a review of its own, since each gets its own
+branch, review, and merge. Merge small changes that are related, or that touch
+the same files, into one task, since separate tasks on the same files conflict
+at merge. For example, "Rename `getLabel` in `link`" and "Rename `getLabel` in
+`button`" become one task: "Rename `getLabel` across components".
+
+## 3. Write
+
+Write each task in `tasks/`, by `project-task.md`:
+
+- properties: `phase`, linking the phase note, and `size`;
+- body: its title as the heading, then one `Done when:` line.
+
+The size tells the run how strong a team the task needs:
+
+| Size     | Example                              |
+| :------- | :----------------------------------- |
+| `small`  | Rename a helper across three files   |
+| `medium` | Port twenty tests to a new runner    |
+| `large`  | Redesign a parser's error handling   |
+
+A `Done when:` line is one check a reviewer can make without asking anyone.
+`Done when: link's tests run on the shared runner, and pass.` is one;
+`Done when: link's tests are better.` is not.
+
+Reply with a link to the project note, whose board shows the tasks.

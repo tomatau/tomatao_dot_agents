@@ -24,10 +24,12 @@ skills/*
 !skills/code-quality-standard/
 !skills/codebase-consistency/
 !skills/cross-provider-review/
+!skills/plan-vault-phase/
 !skills/requirements-traceability/
 !skills/teach-me-code/
 !skills/test-strategy/
 !skills/testing-standard/
+!skills/track-vault-phase/
 .DS_Store
 mcp/.state.json
 
