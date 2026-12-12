@@ -104,9 +104,10 @@ hand_over()
    - Take some tasks yourself. Do inline the ones that need your view of the
      whole epic, and hand self-contained ones to a native subagent once your
      context fills.
-   - The implementer cuts `task/<name>/<task>` from `epic/<name>`. It
-     reviews its own diff against the three review standards, fixes what it
-     finds, then commits on that branch and appends a log row.
+   - The implementer cuts `task/<name>/<task>` from `epic/<name>`, commits
+     on that branch, and appends a log row.
+   - Whoever changes code, you and reviewers included, reviews their own diff
+     against the three standards before committing.
    - A worker is free once it reports, and compacts then. Feedback on its
      task returns to it before any other work.
    - Spread the reviews: the strong partner reviews the weak partners' work,
@@ -142,7 +143,7 @@ replying.
 Workers load no skills on their own, so assignments name them as files
 to read.
 
-- Every reviewer, including an implementer reviewing its own diff, reads
+- Everyone who changes or reviews code, you included, reads
   `codebase-consistency`, `testing-standard`, and `code-quality-standard`.
 - You read `test-strategy`.
 - Pass on any skill the person names, such as one local to the repo, in the

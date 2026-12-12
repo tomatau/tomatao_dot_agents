@@ -22,7 +22,8 @@ can check the branch out.
 **Review.** Check out `{branch}`, and review its commits since `epic/{epic}`
 against the standards below. Then one of:
 
-- Fix what you find, rewriting its commits as you need, then run
+- Fix what you find, rewriting its commits as you need. Review your own
+  changes against the standards below before committing, then run
   `git switch --detach`.
 - Change nothing, and describe what you find for its implementer.
 
