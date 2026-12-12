@@ -68,6 +68,9 @@ while epic.open_tasks():
             worker.work = work
             host.send(worker, assignment(work))
     for reply in host.replies():
+        if reply.broken:                         # no reply matching the schema
+            nudge_or_reassign(reply)             # keeps its context for the nudge
+            continue
         match reply.kind:
             case "implemented":                  # self-reviewed and committed
                 epic.queue_review(reply.task)
@@ -115,6 +118,11 @@ hand_over()
      Weaker reviewers push for simplification.
    - A blocked task gets one log row naming the decision it needs. Carry on
      with the others.
+   - A run that ends without a reply matching `schemas/reply.json` has not
+     replied, whatever its prose says. Ask the worker once to continue and
+     reply. If it breaks again, give the work to another free worker, with
+     the branch, the log, and the broken run's last message as notes. Log a
+     row naming the route that broke.
 5. **Merge.** Merge each reviewed task branch into `epic/<name>`, and resolve
    any conflicts. Never push, and never merge into the person's branches.
 6. **Hand over.** Stop every worker. Then list only what the person must
