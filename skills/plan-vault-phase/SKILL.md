@@ -64,8 +64,12 @@ The size tells the run how strong a team the task needs:
 | `medium` | Port twenty tests to a new runner    |
 | `large`  | Redesign a parser's error handling   |
 
-A `Done when:` line is one check a reviewer can make without asking anyone.
-`Done when: link's tests run on the shared runner, and pass.` is one;
-`Done when: link's tests are better.` is not.
+A `Done when:` line is one outcome a reviewer can check without asking anyone.
+
+| Not this                                                                                                     | This                                                      |
+| :----------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------- |
+| `Done when: link's tests are better.`                                                                        | `Done when: link's tests pass on the shared runner.`      |
+| `Done when: specs citing the row show it with tokens unset and set, pass, and the diff stays in one folder.` | `Done when: a separator with no tokens set is visible.`   |
+| `Done when: parse errors are handled per the rules in CONTRIBUTING.md.`                                      | `Done when: every parse error names its line and column.` |
 
 Reply with a link to the project note, whose board shows the tasks.
