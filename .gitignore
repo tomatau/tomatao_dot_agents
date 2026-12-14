@@ -22,6 +22,7 @@ skills/*
 !skills/ai-orchestrator-run-phase/
 !skills/code-quality-standard/
 !skills/codebase-consistency/
+!skills/cross-provider-review/
 !skills/requirements-traceability/
 !skills/teach-me-code/
 !skills/test-strategy/
