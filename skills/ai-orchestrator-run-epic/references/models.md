@@ -35,6 +35,8 @@ Never use `gpt-6.2-astra` or `claude-fable-5-2`.
   stalls.
 - Effort moves some models far more than others: Sonnet gains most from it,
   Sol least.
+- `free-low` is slow, and its models retire without notice. Prefer `free-mid`
+  for a free route.
 
 ## Strengths
 
@@ -49,7 +51,7 @@ routing benchmark, not our own measurements.
 | Well-scoped fixes in volume                            | `claude-sonnet-5-5`, `gpt-6.2-sol`                              |
 | Small multi-step or terminal-heavy tasks               | `free-mid`, then `claude-haiku-5-5`                             |
 | Small UI, HTML, or SVG pieces                          | `gpt-6-luna`                                                    |
-| Rote edits: renames, applying notes, copying a pattern | `free-low` or `gpt-6-luna`                                      |
+| Rote edits: renames, applying notes, copying a pattern | `gpt-6-luna` or `free-mid`                                      |
 | Security, dependency, and diagnostic checks            | the cheapest model that fits                                    |
 | Refactors, data queries, and test engineering          | one band higher than the task's size suggests: mid for small    |
 
