@@ -64,9 +64,9 @@ warp:
     enable: [shared-memory, project-memory, shared-search]
 
 antigravity:
-  profile: assistant
+  profile: worker
   personalisation:
-    - dest: '~/.gemini/config/AGENTS.md'
+    - dest: '~/.gemini/AGENTS.md'
       target: dist/antigravity/AGENTS.md
   skills:
     - dest: '~/.gemini/config/skills/'
