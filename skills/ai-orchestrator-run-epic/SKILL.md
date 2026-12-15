@@ -124,7 +124,9 @@ hand_over()
      the branch, the log, and the broken run's last message as notes. Log a
      row naming the route that broke.
 5. **Merge.** Merge each reviewed task branch into `epic/<name>`, and resolve
-   any conflicts. Never push, and never merge into the person's branches.
+   any conflicts. Running this skill approves the team's local commits and
+   these merges, so don't ask for each. Never push, and never merge into the
+   person's branches.
 6. **Hand over.** Stop every worker. Then list only what the person must
    decide or check: blocked tasks with their decisions, open points, and the
    epic's done lines left unmet. Give the epic branch, the log's location, and
