@@ -1,8 +1,8 @@
 ---
 name: ai-orchestrator-run-epic
 description: >-
-  Lead an epic to hand-over with a team you design: long-lived pi workers on
-  mixed providers implement and review tasks on their own branches, you take
+  Lead an epic to hand-over with a team you design: long-lived pi and
+  Antigravity workers on mixed providers implement and review tasks on their own branches, you take
   some tasks yourself, and you merge reviewed work into an epic branch. Use
   when asked to run, lead or orchestrate an epic, a set of tasks, or one task
   with a team.
@@ -99,14 +99,15 @@ hand_over()
      merges, so add one only when it pays its way.
 
    Log one row per partner, saying why you chose it.
-3. **Start the team.** Spawn each worker in `pi` through your host, by
-   `hosts/`, on its own worktree and branch, with `messages/opening.md`. Workers
-   live for the whole epic.
+3. **Start the team.** Spawn each worker in `pi`, or in Antigravity for a
+   Gemini model, through your host, by `hosts/`, on its own worktree and
+   branch, with `messages/opening.md`. Workers live for the whole epic.
 4. **Run the tasks.** Assign each piece of work with
    `messages/assignment.md`.
    - Take some tasks yourself. Do inline the ones that need your view of the
-     whole epic, and hand self-contained ones to a native subagent once your
-     context fills.
+     whole epic, and hand self-contained ones to your harness's `worker`
+     subagent once your context fills. Other subagents carry the person's
+     default profile, so keep them to read-only lookups.
    - The implementer cuts `task/<name>/<task>` from `epic/<name>`, commits
      on that branch, and appends a log row.
    - Whoever changes code, you and reviewers included, reviews their own diff

@@ -2,8 +2,9 @@
 
 ## Tiers
 
-Every worker runs in `pi`, so these are its model ids, cheapest first within
-each tier. Cost is the API output price per million tokens. Capability is the
+Workers run in `pi`, or in Antigravity for Gemini, so these are their model
+ids, cheapest first within each tier. Cost is the API output price per
+million tokens. Capability is the
 [Artificial Analysis Intelligence Index](https://artificialanalysis.ai/leaderboards/models)
 (v5.0.2), December 2026: at medium effort, with the range from low to max
 effort.
@@ -26,17 +27,20 @@ blended price.
 | mid    | `openai-codex/gpt-6.1-terra`  | $5          | 38         | 29 – 51 |
 | mid    | `anthropic/claude-sonnet-5-5` | $10         | 31         | 26 – 55 |
 | strong | `openai-codex/gpt-6.2-sol`    | $10         | 52         | 41 – 57 |
+| strong | `gemini-4-neon` (Antigravity) | $15         | 55         | 44 – 62 |
 | strong | `anthropic/claude-opus-5-5`   | $20         | 48         | 35 – 59 |
 
 Never use `gpt-6.2-astra` or `claude-fable-5-2`.
 
-- Effort is `pi`'s `thinking` option; routes take none. Lower effort comes
-  before a stronger model: raise effort, then step up a tier, only when a task
-  stalls.
+- Effort is `pi`'s `thinking` option, or Antigravity's `thought_level`; routes
+  take none. Lower effort comes before a stronger model: raise effort, then
+  step up a tier, only when a task stalls.
 - Effort moves some models far more than others: Sonnet gains most from it,
   Sol least.
 - `free-low` is slow, and its models retire without notice. Prefer `free-mid`
   for a free route.
+- Neon implements better than it reviews: community tests found errors in its
+  codebase analysis. Run it at `high`; `xhigh` costs far more for little gain.
 
 ## Strengths
 
@@ -47,6 +51,7 @@ routing benchmark, not our own measurements.
 | Task                                                   | Lean towards                                                    |
 | :----------------------------------------------------- | :-------------------------------------------------------------- |
 | Hard debugging, architecture, long agentic work        | `claude-opus-5-5`                                               |
+| Long multi-step implementation and bug fixing          | `gemini-4-neon`                                                 |
 | Routine features and code review                       | `gpt-6.2-sol`                                                   |
 | Well-scoped fixes in volume                            | `claude-sonnet-5-5`, `gpt-6.2-sol`                              |
 | Small multi-step or terminal-heavy tasks               | `free-mid`, then `claude-haiku-5-5`                             |
