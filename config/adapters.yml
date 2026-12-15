@@ -68,7 +68,9 @@ antigravity:
   personalisation:
     - dest: '~/.gemini/config/AGENTS.md'
       target: dist/antigravity/AGENTS.md
-  skills: native
+  skills:
+    - dest: '~/.gemini/config/skills/'
+      target: skills/
   mcp:
     file: '~/.gemini/config/mcp_config.json'
     enable: [shared-memory, project-memory, shared-search]
