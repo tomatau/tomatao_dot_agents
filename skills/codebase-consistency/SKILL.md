@@ -3,7 +3,7 @@ name: codebase-consistency
 description: >-
   Aligns a set of code with the conventions and intent its repository already
   follows, as shown by its written rules and peer code. Judges fit, where
-  code-quality-standard and testing-standard judge quality, and pushes for code
+  code quality is judged elsewhere, and pushes for code
   that reads as the codebase's own rather than code that only matches its
   surface. Use when writing code into an existing codebase, or when asked to
   check, review or align a change for consistency.
@@ -22,8 +22,8 @@ what a formatter or linter already enforces.
 Before starting, search `shared-search`'s `coding-preferences` index for the
 coding and software-design preferences, and read each note you rely on in full
 with `get`; its examples sit at the end. A memory recall returns summaries
-without them. If the index is unavailable, read `tomatao/preferences/coding/`
-and `tomatao/preferences/software-design/` in the vault. Use them only to spot
+without them. If the index is unavailable, read the vault's `coding/` and
+`software-design/` preference folders. Use them only to spot
 precedent that conflicts with them.
 
 ## Scope

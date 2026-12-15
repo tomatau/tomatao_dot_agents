@@ -16,7 +16,7 @@ The standards are the user's preference notes. Do not restate them here. Before
 starting, search `shared-search`'s `coding-preferences` index for the testing
 and coding preferences, and read each note you rely on in full with `get`; its
 examples sit at the end. A memory recall returns summaries without them. If the
-index is unavailable, read `tomatao/preferences/coding/` in the vault.
+index is unavailable, read the vault's `coding/` preference folder.
 
 Load the `requirements-traceability` skill for how tests cite requirements,
 declare surfaces and carry bucket labels.
