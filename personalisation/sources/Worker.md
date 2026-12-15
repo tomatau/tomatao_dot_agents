@@ -1,5 +1,8 @@
 ---
 type: instruction
+description: >-
+  A coding worker for delegated tasks. Use only when asked for the worker agent
+  by name.
 tags:
   - worker
 ---

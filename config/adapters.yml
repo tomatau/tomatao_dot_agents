@@ -3,6 +3,10 @@ claude:
   personalisation:
     - dest: '~/.claude/CLAUDE.md'
       target: dist/claude/CLAUDE.md
+  agents:
+    - profile: worker
+      dest: '~/.claude/agents/worker.md'
+      target: dist/claude/agents/worker.md
   skills:
     - dest: '~/.claude/skills/'
       target: skills/

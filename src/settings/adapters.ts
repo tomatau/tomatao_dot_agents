@@ -13,6 +13,14 @@ const Link = v.strictObject({
   target: filePath,
 })
 
+/** A profile the harness offers as a subagent, named after the profile. */
+const AgentLink = v.strictObject({
+  /** The `personalisation/` folder the agent runs on. */
+  profile: nonEmpty,
+  dest: filePath,
+  target: filePath,
+})
+
 /** A link into `skills/`, with rules only a skill link needs. */
 const SkillLink = v.strictObject({
   dest: filePath,
@@ -56,6 +64,7 @@ const Harness = v.strictObject({
   /** The `personalisation/` folder whose notes this harness renders. */
   profile: v.optional(nonEmpty),
   personalisation: v.optional(v.array(Link)),
+  agents: v.optional(v.array(AgentLink)),
   skills: v.optional(Skills),
   /** Pinning settings for this harness. */
   mcp: v.optional(McpBlock),
@@ -112,6 +121,9 @@ export type ModelsConfig = v.InferOutput<typeof Models>
 
 /** A file or directory this machine links into place rather than generates. */
 export type AdapterLink = v.InferOutput<typeof Link>
+
+/** A profile the harness offers as a subagent, named after the profile. */
+export type AgentLink = v.InferOutput<typeof AgentLink>
 
 /** A link into `skills/`, with rules only a skill link needs. */
 export type SkillLink = v.InferOutput<typeof SkillLink>

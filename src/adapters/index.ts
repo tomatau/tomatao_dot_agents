@@ -1,10 +1,12 @@
 import type {
   AdapterLink,
+  AgentLink,
   HarnessConfig,
   ModelsConfig,
 } from '../settings/adapters'
 import type {
   AdapterLabel,
+  AgentsAdapter,
   McpAdapter,
   ModelsAdapter,
   PersonalisationAdapter,
@@ -14,6 +16,7 @@ import { loadAdaptersConfig } from '../settings/adapters'
 import { ADAPTERS_YML, configWhere } from '../settings/yaml'
 import { mcp as antigravityMcp } from './antigravity/mcp'
 import { personalisation as antigravity } from './antigravity/personalisation'
+import { agents as claudeAgents } from './claude/agents'
 import { mcp as claudeMcp } from './claude/mcp'
 import { personalisation as claude } from './claude/personalisation'
 import { mcp as codexMcp } from './codex/mcp'
@@ -54,6 +57,32 @@ export async function loadPersonalisationAdapters(): Promise<
       ? [{ adapter: adapter(cfg.personalisation), profile: cfg.profile }]
       : []
   })
+}
+
+const AGENTS: Record<string, AgentsAdapter> = { claude: claudeAgents }
+
+/** A harness's subagent adapter, with the profiles it offers. */
+export interface HarnessAgents {
+  adapter: AgentsAdapter
+  links: AgentLink[]
+}
+
+export async function loadAgentsAdapters(): Promise<HarnessAgents[]> {
+  const config = await loadAdaptersConfig()
+  return Object.entries(config)
+    .filter(([, cfg]) => cfg.agents != null)
+    .map(([name, cfg]) => ({
+      adapter: agentsAdapter(name, cfg),
+      links: cfg.agents!,
+    }))
+}
+
+function agentsAdapter(name: string, cfg: HarnessConfig) {
+  const found = AGENTS[cfg.adapter]
+  if (found) return found
+  throw new Error(
+    `${configWhere(ADAPTERS_YML)}: ${name} agents: adapter \`${cfg.adapter}\` cannot define subagents`,
+  )
 }
 
 const MCP: Record<

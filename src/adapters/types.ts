@@ -12,6 +12,19 @@ export interface RenderedFile {
   content: string
 }
 
+/** A profile offered as a subagent: its notes, and when to use it. */
+export interface AgentProfile {
+  name: string
+  description: string
+  sources: SourceFile[]
+}
+
+/** Writes a profile as one of the harness's subagent definitions. */
+export interface AgentsAdapter {
+  name: string
+  render(agent: AgentProfile): string
+}
+
 export interface PersonalisationAdapter {
   name: string
   render(sources: SourceFile[]): RenderedFile[]

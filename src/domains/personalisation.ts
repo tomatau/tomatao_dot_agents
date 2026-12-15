@@ -7,9 +7,18 @@ import {
   writeFile,
 } from 'node:fs/promises'
 import { basename, dirname, extname, join } from 'node:path'
-import type { RenderedFile, SourceFile } from '../adapters/types'
+import type {
+  AgentProfile,
+  RenderedFile,
+  SourceFile,
+} from '../adapters/types'
 import type { Link } from '../lib/links'
-import { loadPersonalisationAdapters } from '../adapters/index'
+import {
+  loadAgentsAdapters,
+  loadPersonalisationAdapters,
+} from '../adapters/index'
+import { parseFrontmatter } from '../lib/frontmatter'
+import { requireString } from '../lib/parse'
 import { loadDeclaredHarnesses } from '../settings/adapters'
 import { PERSONALISATION_DIR, REPO } from '../settings/paths'
 import { personalisationDestinations, reconcileLinks } from './reconcile'
@@ -17,23 +26,44 @@ import { staleRenders } from './stale-renders'
 
 const FRONTMATTER = /^---\n[\s\S]*?\n---\n/
 
-/** The notes a profile renders: every `.md` its folder holds or links to. */
-export async function listSources(profile: string): Promise<SourceFile[]> {
+/** Every `.md` a profile's folder holds or links to, in render order. */
+async function profileNotes(profile: string): Promise<string[]> {
   const dir = join(PERSONALISATION_DIR, profile)
-  const entries = await readdir(dir)
-  const files = entries.filter(f => f.endsWith('.md')).sort()
+  const files = (await readdir(dir)).filter(f => f.endsWith('.md')).sort()
   if (files.length === 0) {
     throw new Error(`no .md sources found in ${dir}`)
   }
+  return files.map(file => join(dir, file))
+}
+
+/** The notes a profile renders: every `.md` its folder holds or links to. */
+export async function listSources(profile: string): Promise<SourceFile[]> {
   const sources: SourceFile[] = []
-  for (const file of files) {
-    const raw = await readFile(join(dir, file), 'utf8')
+  for (const path of await profileNotes(profile)) {
+    const raw = await readFile(path, 'utf8')
     sources.push({
-      name: basename(file, extname(file)),
+      name: basename(path, extname(path)),
       content: raw.replace(FRONTMATTER, '').trim(),
     })
   }
   return sources
+}
+
+/**
+ * A profile run as a subagent. When to use it is a fact about the profile, so
+ * it reads from its first note's `description` property.
+ */
+export async function agentProfile(profile: string): Promise<AgentProfile> {
+  const [first] = await profileNotes(profile)
+  const { frontmatter } = parseFrontmatter(
+    first,
+    await readFile(first, 'utf8'),
+  )
+  return {
+    name: profile,
+    description: requireString(first, frontmatter, 'description'),
+    sources: await listSources(profile),
+  }
 }
 
 export type SourceState = 'ok' | 'local' | 'broken-link' | 'foreign-file'
@@ -87,6 +117,14 @@ export async function renderPersonalisation(): Promise<void> {
   for (const { adapter, profile } of await loadPersonalisationAdapters()) {
     rendered.push(...adapter.render(await listSources(profile)))
   }
+  for (const { adapter, links } of await loadAgentsAdapters()) {
+    for (const { profile, target } of links) {
+      rendered.push({
+        distPath: target,
+        content: adapter.render(await agentProfile(profile)),
+      })
+    }
+  }
   for (const file of rendered) {
     await mkdir(dirname(file.distPath), { recursive: true })
     await writeFile(file.distPath, file.content)
@@ -113,6 +151,9 @@ export async function wantedPersonalisationLinks(): Promise<Link[]> {
   const wanted: Link[] = []
   for (const { adapter, profile } of await loadPersonalisationAdapters()) {
     wanted.push(...adapter.links(await listSources(profile)))
+  }
+  for (const { links } of await loadAgentsAdapters()) {
+    wanted.push(...links)
   }
   return wanted
 }

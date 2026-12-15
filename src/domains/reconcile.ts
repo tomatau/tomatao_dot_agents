@@ -13,7 +13,9 @@ export function personalisationDestinations(
   declared: AdaptersConfig,
 ): string[] {
   return Object.values(declared).flatMap(cfg =>
-    (cfg.personalisation ?? []).map(link => link.dest),
+    [...(cfg.personalisation ?? []), ...(cfg.agents ?? [])].map(
+      link => link.dest,
+    ),
   )
 }
 
