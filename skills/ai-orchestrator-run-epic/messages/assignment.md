@@ -19,17 +19,17 @@ implement the task there. Review your own diff against the standards below,
 and fix what you find. Commit, then run `git switch --detach` so a reviewer
 can check the branch out.
 
-**Review.** Check out `{branch}`, and review its commits since `epic/{epic}`
-against the standards below. Then one of:
+**Review.** In your worktree, check out `{branch}`, and review its commits
+since `epic/{epic}` against the standards below. Then one of:
 
 - Fix what you find, rewriting its commits as you need. Review your own
   changes against the standards below before committing, then run
   `git switch --detach`.
 - Change nothing, and describe what you find for its implementer.
 
-**Fix.** Check out `{branch}`, and act on this feedback: {feedback}. Review
-your own diff against the standards below, and fix what you find. Commit, then
-run `git switch --detach`.
+**Fix.** In your worktree, check out `{branch}`, and act on this feedback:
+{feedback}. Review your own diff against the standards below, and fix what you
+find. Commit, then run `git switch --detach`.
 
 ### Standards
 
