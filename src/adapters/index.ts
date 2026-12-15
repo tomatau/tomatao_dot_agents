@@ -19,6 +19,7 @@ import { personalisation as antigravity } from './antigravity/personalisation'
 import { agents as claudeAgents } from './claude/agents'
 import { mcp as claudeMcp } from './claude/mcp'
 import { personalisation as claude } from './claude/personalisation'
+import { agents as codexAgents } from './codex/agents'
 import { mcp as codexMcp } from './codex/mcp'
 import { personalisation as codex } from './codex/personalisation'
 import { mcp as cursorMcp } from './cursor/mcp'
@@ -59,7 +60,10 @@ export async function loadPersonalisationAdapters(): Promise<
   })
 }
 
-const AGENTS: Record<string, AgentsAdapter> = { claude: claudeAgents }
+const AGENTS: Record<string, AgentsAdapter> = {
+  claude: claudeAgents,
+  codex: codexAgents,
+}
 
 /** A harness's subagent adapter, with the profiles it offers. */
 export interface HarnessAgents {

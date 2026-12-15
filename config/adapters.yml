@@ -19,6 +19,10 @@ codex:
   personalisation:
     - dest: '~/.codex/AGENTS.md'
       target: dist/codex/AGENTS.md
+  agents:
+    - profile: worker
+      dest: '~/.codex/agents/worker.toml'
+      target: dist/codex/agents/worker.toml
   skills: native
   mcp:
     home: '~/.codex'
