@@ -1,9 +1,14 @@
+import { readFile } from 'node:fs/promises'
+import type { RenderedFile } from '../../adapters/types'
 import type { Row } from '../../lib/report'
-import { checkFreshness } from '../../adapters/freshness'
-import { loadPersonalisationAdapters } from '../../adapters/index'
 import { checkLinks } from '../../lib/links'
 import { displayPath } from '../../settings/paths'
-import { agentMounts, inspectSources, listSources } from '../personalisation'
+import {
+  agentMounts,
+  inspectSources,
+  planPersonalisationLinks,
+  planRenders,
+} from '../personalisation'
 
 export async function personalisationSourceRows(): Promise<Row[]> {
   return (await inspectSources()).map(c => ({
@@ -12,17 +17,27 @@ export async function personalisationSourceRows(): Promise<Row[]> {
   }))
 }
 
+// Compares what `render` would write with the committed dist file.
+async function freshness(
+  file: RenderedFile,
+): Promise<'fresh' | 'stale' | 'missing'> {
+  try {
+    return (await readFile(file.distPath, 'utf8')) === file.content
+      ? 'fresh'
+      : 'stale'
+  } catch {
+    return 'missing'
+  }
+}
+
 export async function renderRows(): Promise<Row[]> {
   const rows: Row[] = []
-  for (const { adapter, profile } of await loadPersonalisationAdapters()) {
-    for (const check of await checkFreshness(
-      adapter,
-      await listSources(profile),
-    )) {
+  for (const [harness, files] of Object.entries(await planRenders())) {
+    for (const file of files) {
       rows.push({
-        name: check.name,
-        state: check.state,
-        detail: displayPath(check.distPath),
+        name: harness,
+        state: await freshness(file),
+        detail: displayPath(file.distPath),
       })
     }
   }
@@ -30,12 +45,12 @@ export async function renderRows(): Promise<Row[]> {
 }
 
 export async function personalisationLinkRows(): Promise<Row[]> {
+  const plan = await planPersonalisationLinks()
   const rows: Row[] = []
-  for (const { adapter, profile } of await loadPersonalisationAdapters()) {
-    const links = adapter.links(await listSources(profile))
+  for (const [harness, links] of Object.entries(plan)) {
     for (const check of await checkLinks({ links })) {
       rows.push({
-        name: adapter.name,
+        name: harness,
         state: check.state,
         detail: displayPath(check.link.dest),
       })

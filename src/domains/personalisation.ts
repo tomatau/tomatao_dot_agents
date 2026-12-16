@@ -116,19 +116,29 @@ export function isEmptySource({ content }: SourceFile): boolean {
   return content.trim().length === 0
 }
 
-export async function renderPersonalisation(): Promise<void> {
-  const rendered: RenderedFile[] = []
+/**
+ * Every file `render` writes, by harness: its profile, then its subagents.
+ * Doctor checks the same plan, so a new kind of render cannot skip it.
+ */
+export async function planRenders(): Promise<Record<string, RenderedFile[]>> {
+  const plan: Record<string, RenderedFile[]> = {}
   for (const { adapter, profile } of await loadPersonalisationAdapters()) {
-    rendered.push(...adapter.render(await listSources(profile)))
+    plan[adapter.name] = adapter.render(await listSources(profile))
   }
   for (const { adapter, links } of await loadAgentsAdapters()) {
+    const files = (plan[adapter.name] ??= [])
     for (const { profile, target } of links) {
-      rendered.push({
+      files.push({
         distPath: target,
         content: adapter.render(await agentProfile(profile)),
       })
     }
   }
+  return plan
+}
+
+export async function renderPersonalisation(): Promise<void> {
+  const rendered = Object.values(await planRenders()).flat()
   for (const file of rendered) {
     await mkdir(dirname(file.distPath), { recursive: true })
     await writeFile(file.distPath, file.content)
@@ -145,7 +155,7 @@ export async function linkPersonalisation(): Promise<void> {
   // so the file nothing renders any more does not stay wired up.
   await reconcileLinks({
     destinations: personalisationDestinations(await loadDeclaredHarnesses()),
-    wanted: await wantedPersonalisationLinks(),
+    wanted: Object.values(await planPersonalisationLinks()).flat(),
     ownedRoot: REPO,
   })
   for (const { adapter, file, agent } of await agentMounts()) {
@@ -186,16 +196,22 @@ export async function agentMounts(): Promise<AgentMount[]> {
   return mounts
 }
 
-/** The links every harness wants, each from its own profile's notes. */
-export async function wantedPersonalisationLinks(): Promise<Link[]> {
-  const wanted: Link[] = []
+/**
+ * The links every harness wants, by harness: its profile's notes, then its
+ * subagents. Doctor checks the same plan.
+ */
+export async function planPersonalisationLinks(): Promise<
+  Record<string, Link[]>
+> {
+  const plan: Record<string, Link[]> = {}
   for (const { adapter, profile } of await loadPersonalisationAdapters()) {
-    wanted.push(...adapter.links(await listSources(profile)))
+    plan[adapter.name] = adapter.links(await listSources(profile))
   }
-  for (const { links } of await loadAgentsAdapters()) {
+  for (const { adapter, links } of await loadAgentsAdapters()) {
+    const wanted = (plan[adapter.name] ??= [])
     for (const link of links) {
       if ('dest' in link) wanted.push({ dest: link.dest, target: link.target })
     }
   }
-  return wanted
+  return plan
 }

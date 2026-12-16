@@ -4,7 +4,7 @@ import {
   loadAdaptersConfig,
   loadDeclaredHarnesses,
 } from '../../settings/adapters'
-import { wantedPersonalisationLinks } from '../personalisation'
+import { planPersonalisationLinks } from '../personalisation'
 import { personalisationDestinations, skillDestinations } from '../reconcile'
 import {
   nativeSkillHarnesses,
@@ -60,7 +60,7 @@ async function retiredRows(): Promise<Row[]> {
   return [
     ...(await retiredLinkRows({
       destinations: personalisationDestinations(declared),
-      wanted: await wantedPersonalisationLinks(),
+      wanted: Object.values(await planPersonalisationLinks()).flat(),
     })),
     ...(await retiredLinkRows({
       destinations: skillDestinations(declared),
