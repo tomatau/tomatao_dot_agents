@@ -23,6 +23,11 @@ import {
 
 const VAULT_LOCAL_YML = localConfigName(VAULT_YML)
 
+// The profiles the shared config names. A subagent's profile needs a
+// `description`, so every fixture note has one.
+const PROFILES = ['assistant', 'worker']
+const PROFILE_NOTE = '---\ndescription: Fixture agent\n---\nFixture instructions\n'
+
 const OFFLINE_SETTINGS =
   'HINDSIGHT_API_LLM_PROVIDER=sh\nHINDSIGHT_API_URL=http://127.0.0.1:1\n'
 
@@ -44,11 +49,11 @@ async function fixture(name: string): Promise<string> {
     filter: source => !isLocalConfig(basename(source)),
   })
   await symlink(join(REPO, 'node_modules'), join(path, 'node_modules'))
-  await mkdir(join(path, 'personalisation/assistant'), { recursive: true })
-  await writeFile(
-    join(path, 'personalisation/assistant/instructions.md'),
-    'Fixture instructions\n',
-  )
+  for (const profile of PROFILES) {
+    const dir = join(path, 'personalisation', profile)
+    await mkdir(dir, { recursive: true })
+    await writeFile(join(dir, 'instructions.md'), PROFILE_NOTE)
+  }
   await mkdir(join(path, 'hindsight'))
   await writeFile(
     join(path, 'hindsight/env.example'),
