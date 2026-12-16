@@ -12,11 +12,10 @@ import { ensureLinks, inspectLink, isOwnedLink, retireLink } from '../lib/links'
 export function personalisationDestinations(
   declared: AdaptersConfig,
 ): string[] {
-  return Object.values(declared).flatMap(cfg =>
-    [...(cfg.personalisation ?? []), ...(cfg.agents ?? [])].map(
-      link => link.dest,
-    ),
-  )
+  return Object.values(declared).flatMap(cfg => [
+    ...(cfg.personalisation ?? []).map(link => link.dest),
+    ...(cfg.agents ?? []).flatMap(link => ('dest' in link ? [link.dest] : [])),
+  ])
 }
 
 /** Base directories a harness mirrors `skills/` into, on or off. */

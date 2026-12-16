@@ -13,13 +13,39 @@ const Link = v.strictObject({
   target: filePath,
 })
 
-/** A profile the harness offers as a subagent, named after the profile. */
-const AgentLink = v.strictObject({
+/** A profile linked to where its harness reads agent files. */
+const LinkedAgent = v.strictObject({
   /** The `personalisation/` folder the agent runs on. */
   profile: nonEmpty,
   dest: filePath,
   target: filePath,
 })
+
+/** A profile named in its harness's config file, for one that skips links. */
+const MountedAgent = v.strictObject({
+  profile: nonEmpty,
+  target: filePath,
+  /** The harness config file that names the render. */
+  mount: filePath,
+})
+
+const isMountedAgent = (value: unknown): boolean =>
+  typeof value === 'object' && value !== null && 'mount' in value
+
+/**
+ * A profile the harness offers as a subagent, named after the profile. A
+ * union cannot carry a nested fault out of a branch, so `mount` picks the
+ * branch the entry is read against, and the union only types it.
+ */
+const AgentLink = v.pipe(
+  v.unknown(),
+  v.rawCheck(({ dataset, addIssue }) => {
+    const branch = isMountedAgent(dataset.value) ? MountedAgent : LinkedAgent
+    for (const issue of v.safeParse(branch, dataset.value).issues ?? [])
+      addIssue(issue)
+  }),
+  v.union([LinkedAgent, MountedAgent]),
+)
 
 /** A link into `skills/`, with rules only a skill link needs. */
 const SkillLink = v.strictObject({

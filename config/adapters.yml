@@ -21,8 +21,8 @@ codex:
       target: dist/codex/AGENTS.md
   agents:
     - profile: worker
-      dest: '~/.codex/agents/worker.toml'
       target: dist/codex/agents/worker.toml
+      mount: '~/.codex/config.toml'
   skills: native
   mcp:
     home: '~/.codex'

@@ -8,18 +8,22 @@ import {
 } from 'node:fs/promises'
 import { basename, dirname, extname, join } from 'node:path'
 import type {
+  AgentMountAdapter,
   AgentProfile,
+  MountedAgent,
   RenderedFile,
   SourceFile,
 } from '../adapters/types'
 import type { Link } from '../lib/links'
 import {
+  agentMountAdapter,
   loadAgentsAdapters,
   loadPersonalisationAdapters,
 } from '../adapters/index'
 import { parseFrontmatter } from '../lib/frontmatter'
 import { requireString } from '../lib/parse'
-import { loadDeclaredHarnesses } from '../settings/adapters'
+import { loadAdaptersConfig, loadDeclaredHarnesses } from '../settings/adapters'
+import { ADAPTERS_YML, configWhere } from '../settings/yaml'
 import { PERSONALISATION_DIR, REPO } from '../settings/paths'
 import { personalisationDestinations, reconcileLinks } from './reconcile'
 import { staleRenders } from './stale-renders'
@@ -144,6 +148,42 @@ export async function linkPersonalisation(): Promise<void> {
     wanted: await wantedPersonalisationLinks(),
     ownedRoot: REPO,
   })
+  for (const { adapter, file, agent } of await agentMounts()) {
+    console.log(`${(await adapter.apply(agent)).padEnd(13)}${file}`)
+  }
+}
+
+/** A harness config file that must name one rendered subagent. */
+export interface AgentMount {
+  harness: string
+  adapter: AgentMountAdapter
+  file: string
+  agent: MountedAgent
+}
+
+/** One mount for each subagent that names a config file in `mount:`. */
+export async function agentMounts(): Promise<AgentMount[]> {
+  const mounts: AgentMount[] = []
+  for (const [harness, cfg] of Object.entries(await loadAdaptersConfig())) {
+    for (const link of cfg.agents ?? []) {
+      if (!('mount' in link)) continue
+      const { profile, target, mount } = link
+      const adapter = agentMountAdapter(cfg.adapter, mount)
+      if (!adapter) {
+        throw new Error(
+          `${configWhere(ADAPTERS_YML)}: ${harness} agents: adapter \`${cfg.adapter}\` cannot mount subagents`,
+        )
+      }
+      const { name, description } = await agentProfile(profile)
+      mounts.push({
+        harness,
+        adapter,
+        file: mount,
+        agent: { name, description, file: target },
+      })
+    }
+  }
+  return mounts
 }
 
 /** The links every harness wants, each from its own profile's notes. */
@@ -153,7 +193,9 @@ export async function wantedPersonalisationLinks(): Promise<Link[]> {
     wanted.push(...adapter.links(await listSources(profile)))
   }
   for (const { links } of await loadAgentsAdapters()) {
-    wanted.push(...links)
+    for (const link of links) {
+      if ('dest' in link) wanted.push({ dest: link.dest, target: link.target })
+    }
   }
   return wanted
 }

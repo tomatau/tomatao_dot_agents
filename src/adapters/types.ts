@@ -112,3 +112,26 @@ export interface SkillMountAdapter {
   /** Report whether the file mounts `dir`, without writing. */
   verify(dir: string): Promise<MountState>
 }
+
+/** `conflict`: the file names the agent, but not as this repo renders it. */
+export type AgentMountState = MountState | 'conflict'
+
+/** A rendered subagent a harness config file must name. */
+export interface MountedAgent {
+  name: string
+  description: string
+  /** The rendered agent file. */
+  file: string
+}
+
+/**
+ * Makes one harness config file name a subagent. An entry that differs is
+ * the user's to settle, so it is reported rather than rewritten.
+ */
+export interface AgentMountAdapter {
+  name: string
+  /** Add the agent when the file does not name it yet. */
+  apply(agent: MountedAgent): Promise<AgentMountState>
+  /** Report whether the file names the agent, without writing. */
+  verify(agent: MountedAgent): Promise<AgentMountState>
+}

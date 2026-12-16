@@ -3,7 +3,7 @@ import { checkFreshness } from '../../adapters/freshness'
 import { loadPersonalisationAdapters } from '../../adapters/index'
 import { checkLinks } from '../../lib/links'
 import { displayPath } from '../../settings/paths'
-import { inspectSources, listSources } from '../personalisation'
+import { agentMounts, inspectSources, listSources } from '../personalisation'
 
 export async function personalisationSourceRows(): Promise<Row[]> {
   return (await inspectSources()).map(c => ({
@@ -42,4 +42,14 @@ export async function personalisationLinkRows(): Promise<Row[]> {
     }
   }
   return rows
+}
+
+export async function agentMountRows(): Promise<Row[]> {
+  return Promise.all(
+    (await agentMounts()).map(async m => ({
+      name: m.harness,
+      state: await m.adapter.verify(m.agent),
+      detail: displayPath(m.file),
+    })),
+  )
 }

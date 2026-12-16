@@ -6,6 +6,7 @@ import type {
 } from '../settings/adapters'
 import type {
   AdapterLabel,
+  AgentMountAdapter,
   AgentsAdapter,
   McpAdapter,
   ModelsAdapter,
@@ -19,7 +20,10 @@ import { personalisation as antigravity } from './antigravity/personalisation'
 import { agents as claudeAgents } from './claude/agents'
 import { mcp as claudeMcp } from './claude/mcp'
 import { personalisation as claude } from './claude/personalisation'
-import { agents as codexAgents } from './codex/agents'
+import {
+  agents as codexAgents,
+  mount as codexAgentMount,
+} from './codex/agents'
 import { mcp as codexMcp } from './codex/mcp'
 import { personalisation as codex } from './codex/personalisation'
 import { mcp as cursorMcp } from './cursor/mcp'
@@ -153,6 +157,18 @@ function modelsAdapter(name: string, cfg: HarnessConfig) {
   throw new Error(
     `${configWhere(ADAPTERS_YML)}: ${name} models: adapter \`${cfg.adapter}\` cannot list model providers`,
   )
+}
+
+const AGENT_MOUNTS: Record<string, (file: string) => AgentMountAdapter> = {
+  codex: codexAgentMount,
+}
+
+/** `adapter`'s mount for one config file, if the adapter mounts subagents. */
+export function agentMountAdapter(
+  adapter: string,
+  file: string,
+): AgentMountAdapter | undefined {
+  return AGENT_MOUNTS[adapter]?.(file)
 }
 
 const SKILL_MOUNTS: Record<string, (file: string) => SkillMountAdapter> = {

@@ -15,6 +15,7 @@ import {
 import { bankRows, mcpPinRows } from './mcp'
 import { routerProviderRows } from './model-router'
 import {
+  agentMountRows,
   personalisationLinkRows,
   personalisationSourceRows,
   renderRows,
@@ -83,6 +84,7 @@ export async function collectSections(sources: McpSources): Promise<Section[]> {
       await section('personalisation sources', personalisationSourceRows),
       await section('personalisation renders (dist vs fresh)', renderRows),
       await section('personalisation links', personalisationLinkRows),
+      await section('agent mounts', agentMountRows),
 
       // skills: source dir → link into the harness, or read where it lies
       await section('skill sources', skillSourceRows),
