@@ -50,9 +50,11 @@ def choose_base():
     return "HEAD"                                # or the default branch, when HEAD
                                                  # is plainly unrelated work
 
-def release(worker):
-    worker.work = None
-    host.compact(worker)                         # the log and git hold its state
+def assign(worker, work):
+    if worker.task not in (None, work.task):     # its context is another task's
+        host.compact(worker)                     # the log and git hold its state
+    worker.work, worker.task = work, work.task
+    host.send(worker, assignment(work))
 
 epic = read(input)
 resume_or_start(epic)
@@ -65,8 +67,7 @@ while epic.open_tasks():
         # never a review of its own task
         work = pick(worker, epic)
         if work:
-            worker.work = work
-            host.send(worker, assignment(work))
+            assign(worker, work)
     for reply in host.replies():
         if reply.broken:                         # no reply matching the schema
             nudge_or_reassign(reply)             # keeps its context for the nudge
@@ -80,7 +81,7 @@ while epic.open_tasks():
                 git.merge(reply.task.branch, into=epic.branch)
             case "blocked":                      # carry on with the others
                 epic.log(reply.task, reply.decision_needed)
-        release(reply.worker)
+        reply.worker.work = None                 # free, and keeps its context
 
 host.stop(team)
 hand_over()
@@ -112,8 +113,9 @@ hand_over()
      on that branch, and appends a log row.
    - Whoever changes code, you and reviewers included, reviews their own diff
      against the three standards before committing.
-   - A worker is free once it reports, and compacts then. Feedback on its
-     task returns to it before any other work.
+   - A worker is free once it reports. Feedback on its task returns to it
+     before any other work, with its context intact. Compact a worker only
+     before it starts on a different task.
    - Spread the reviews: the strong partner reviews the weak partners' work,
      you review the strong partner's, and any idle worker reviews yours.
      Weaker reviewers push for simplification.
