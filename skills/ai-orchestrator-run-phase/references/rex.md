@@ -69,13 +69,15 @@ rex do -s "$REX_BLOCK" -b "$REX_BLOCK" slots_start --args "$(
     '{slots: [{name: "worker-1", cwd: $cwd, command: [...]}]}'
 )" && {
   rex wait worker-1 -s "$REX_BLOCK" --for 1800s --json
-  rex capture -b worker-1 -s "$REX_BLOCK" --trim \
+  rex capture -b worker-1 -s "$REX_BLOCK" --trim --unwrap \
     > "$results/<task>-<round>.md"
 }
 ```
 
 - **Claude Code's and pi's replies** are the slot's pane text, after any
   warnings, so the capture saves it, even when the worker failed.
+  `--unwrap` joins the lines the pane wrapped, so the verdict's JSON stays
+  whole.
 - **Codex's reply** is its `-o` file already; leave out the capture.
 - The wait's `--for` is the time left of the task's time limit. It prints
   `{"exit_code": …}` once the worker exits. After that time it prints only
