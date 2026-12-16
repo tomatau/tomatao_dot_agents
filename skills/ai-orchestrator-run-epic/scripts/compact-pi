@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# Compact a pi worker's saved session between rounds, with the instructions in
+# messages/compact.md. Prints the token counts, or why there was nothing to
+# compact, and exits non-zero when compaction failed.
+#
+#   compact-pi <worktree> <session-id> <route>
+#
+# pi compacts headless only over RPC. Its stdin stays open until the response
+# arrives, since closing it sooner cancels the compaction. pi then outlives a
+# closed stdin, kept up by its MCP servers, so it gets SIGTERM; the compaction
+# is already saved by then.
+set -euo pipefail
+
+# A summary takes seconds on a working route; this long means it is stuck.
+RESPONSE_TIMEOUT=600
+TERM_GRACE=10
+MESSAGE="$(dirname "$0")/../messages/compact.md"
+
+if (($# != 3)); then
+  echo 'usage: compact-pi <worktree> <session-id> <route>' >&2
+  exit 2
+fi
+worktree=$1 session=$2 route=$3
+subject="pi session $session in $worktree"
+# The message's body follows its `---` line.
+instructions=$(sed -e '1,/^---$/d' -e '/./,$!d' "$MESSAGE")
+
+scratch=$(mktemp -d)
+pid=
+cleanup() {
+  exec 3>&- 2>/dev/null || true
+  if [[ -n $pid ]] && kill -0 "$pid" 2>/dev/null; then
+    kill -TERM "$pid" 2>/dev/null || true
+    for _ in $(seq "$TERM_GRACE"); do kill -0 "$pid" 2>/dev/null || break; sleep 1; done
+    kill -KILL "$pid" 2>/dev/null || true
+  fi
+  rm -rf "$scratch"
+}
+trap cleanup EXIT
+
+mkfifo "$scratch/in"
+cd "$worktree"
+pi --mode rpc --model "model-router/$route" --session-id "$session" \
+  < "$scratch/in" > "$scratch/out" 2> "$scratch/err" &
+pid=$!
+exec 3> "$scratch/in"
+jq -nc --arg instructions "$instructions" \
+  '{type: "compact", customInstructions: $instructions}' >&3
+
+response=
+until [[ -n $response ]] || ((SECONDS > RESPONSE_TIMEOUT)); do
+  if ! kill -0 "$pid" 2>/dev/null; then
+    echo "Cannot compact $subject: pi exited before responding:" >&2
+    tail -5 "$scratch/err" >&2
+    exit 1
+  fi
+  sleep 2
+  response=$(jq -c 'select(.type == "response" and .command == "compact")' \
+    "$scratch/out" 2>/dev/null || true)
+done
+
+if [[ -z $response ]]; then
+  echo "Cannot compact $subject: no response in ${RESPONSE_TIMEOUT}s" >&2
+  exit 1
+fi
+
+if jq -e .success <<<"$response" >/dev/null; then
+  jq -r '"Compacted: \(.data.tokensBefore) → \(.data.estimatedTokensAfter) tokens"' \
+    <<<"$response"
+  exit 0
+fi
+
+error=$(jq -r '.error // "unknown error"' <<<"$response")
+case $error in
+  'Nothing to compact'* | 'Already compacted')
+    echo "$error"
+    exit 0
+    ;;
+esac
+echo "Cannot compact $subject: $error" >&2
+exit 1
