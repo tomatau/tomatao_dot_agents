@@ -78,7 +78,7 @@ while epic.open_tasks():
             case "feedback":                     # the reviewer could not fix it
                 epic.queue_fix(reply.task, reply.feedback)
             case "passed":                       # clean, or fixed by the reviewer
-                git.merge(reply.task.branch, into=epic.branch)
+                git.cherry_pick(reply.task.commits, onto=epic.branch)
             case "blocked":                      # carry on with the others
                 epic.log(reply.task, reply.decision_needed)
         reply.worker.work = None                 # free, and keeps its context
@@ -126,10 +126,19 @@ hand_over()
      reply. If it breaks again, give the work to another free worker, with
      the branch, the log, and the broken run's last message as notes. Log a
      row naming the route that broke.
-5. **Merge.** Merge each reviewed task branch into `epic/<name>`, and resolve
-   any conflicts. Running this skill approves the team's local commits and
-   these merges, so don't ask for each. Never push, and never merge into the
-   person's branches.
+5. **Merge.** Land each reviewed task branch on `epic/<name>` by
+   cherry-picking its commits from your checkout of the epic branch, so the
+   epic's history stays linear, with no merge commits. Resolve any conflicts
+   as each commit lands.
+
+   ```sh
+   git cherry-pick epic/<name>..<task-branch>
+   ```
+
+   A task branch may still be checked out in a worker's worktree, where git
+   refuses to rebase it; cherry-picking leaves it alone. Running this skill
+   approves the team's local commits and these merges, so don't ask for
+   each. Never push, and never merge into the person's branches.
 6. **Hand over.** Stop every worker. Then list only what the person must
    decide or check: blocked tasks with their decisions, open points, and the
    epic's done lines left unmet. Give the epic branch, the log's location, and
