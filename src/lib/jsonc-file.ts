@@ -6,6 +6,19 @@ import { applyEdits, modify, parse } from 'jsonc-parser'
 // jsonc-parser edits in place: comments, key order, and formatting survive.
 const FORMAT = { insertSpaces: true, tabSize: 2 } as const
 
+// Written values take sorted keys, the order chezmoi renders, so a managed
+// file keeps one order whichever tool wrote it last.
+function sortKeys(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sortKeys)
+  if (value === null || typeof value !== 'object') return value
+  const record = value as Record<string, unknown>
+  return Object.fromEntries(
+    Object.keys(record)
+      .sort()
+      .map(key => [key, sortKeys(record[key])]),
+  )
+}
+
 async function readText(file: string): Promise<string> {
   try {
     return await readFile(file, 'utf8')
@@ -42,7 +55,7 @@ export async function editJsonc(
   const text = (await readText(file)) || '{}'
   const next = applyEdits(
     text,
-    modify(text, path, value, { formattingOptions: FORMAT }),
+    modify(text, path, sortKeys(value), { formattingOptions: FORMAT }),
   )
   await mkdir(dirname(file), { recursive: true })
   await writeFile(file, next)
