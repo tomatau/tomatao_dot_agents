@@ -56,13 +56,15 @@ Write each task in `tasks/`, by `project-task.md`:
 - properties: `phase`, linking the phase note, and `size`;
 - body: its title as the heading, then one `Done when:` line.
 
-The size tells the run how strong a team the task needs:
+For a task that requires another task to finish first, set `depends_on` to a
+YAML list of links to the prerequisite task notes. Keep the build order in
+those links. The phase template embeds the `phaseDependencies` Dataview
+view so readers can see the graph in Obsidian.
 
-| Size     | Example                              |
-| :------- | :----------------------------------- |
-| `small`  | Rename a helper across three files   |
-| `medium` | Port twenty tests to a new runner    |
-| `large`  | Redesign a parser's error handling   |
+Use the shared rubric in the vault's
+`_system/config/vocabularies/task-sizes.yml`. Size each task against that
+rubric across projects. Compare the work to the rubric before looking at
+the other tasks in the phase. Split work that needs separate reviews.
 
 A `Done when:` line is one outcome a reviewer can check without asking anyone.
 
