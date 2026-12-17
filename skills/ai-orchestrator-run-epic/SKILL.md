@@ -1,8 +1,8 @@
 ---
 name: ai-orchestrator-run-epic
 description: >-
-  Lead an epic to hand-over with a team you design: long-lived pi and
-  Antigravity workers on mixed providers implement and review tasks on their own branches, you take
+  Lead an epic to hand-over with a team you design: long-lived pi,
+  Antigravity, and Vibe workers on mixed providers implement and review tasks on their own branches, you take
   some tasks yourself, and you merge reviewed work into an epic branch. Use
   when asked to run, lead or orchestrate an epic, a set of tasks, or one task
   with a team.
@@ -100,8 +100,8 @@ hand_over()
      merges, so add one only when it pays its way.
 
    Log one row per partner, saying why you chose it.
-3. **Start the team.** Spawn each worker in `pi`, or in Antigravity for a
-   Gemini model, through your host, by `hosts/`, on its own worktree and
+3. **Start the team.** Spawn each worker in `pi`, in Antigravity for a
+   Gemini model, or in Vibe for GLM, through your host, by `hosts/`, on its own worktree and
    branch, with `messages/opening.md`. Workers live for the whole epic.
 4. **Run the tasks.** Assign each piece of work with
    `messages/assignment.md`.
