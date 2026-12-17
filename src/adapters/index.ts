@@ -35,6 +35,7 @@ import { personalisation as opencode } from './opencode/personalisation'
 import { mcp as piMcp } from './pi/mcp'
 import { models as piModels } from './pi/models'
 import { personalisation as pi } from './pi/personalisation'
+import { agents as vibeAgents } from './vibe/agents'
 import { mcp as vibeMcp } from './vibe/mcp'
 import { personalisation as vibe } from './vibe/personalisation'
 import { mcp as warpMcp } from './warp/mcp'
@@ -69,6 +70,7 @@ export async function loadPersonalisationAdapters(): Promise<
 const AGENTS: Record<string, AgentsAdapter> = {
   claude: claudeAgents,
   codex: codexAgents,
+  vibe: vibeAgents,
 }
 
 /** A harness's subagent adapter, with the profiles it offers. */
