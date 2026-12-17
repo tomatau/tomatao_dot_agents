@@ -35,6 +35,7 @@ import { personalisation as opencode } from './opencode/personalisation'
 import { mcp as piMcp } from './pi/mcp'
 import { models as piModels } from './pi/models'
 import { personalisation as pi } from './pi/personalisation'
+import { mcp as vibeMcp } from './vibe/mcp'
 import { mcp as warpMcp } from './warp/mcp'
 import { personalisation as warp } from './warp/personalisation'
 import { mcp as zedMcp } from './zed/mcp'
@@ -104,6 +105,7 @@ const MCP: Record<
   zed: zedMcp,
   cursor: cursorMcp,
   hermes: hermesMcp,
+  vibe: vibeMcp,
   warp: warpMcp,
   pi: piMcp,
 }

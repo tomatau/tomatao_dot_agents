@@ -1,10 +1,11 @@
-import { appendFile, readFile } from 'node:fs/promises'
+import { appendFile } from 'node:fs/promises'
 import type {
   AgentMountAdapter,
   AgentMountState,
   AgentsAdapter,
   MountedAgent,
 } from '../types'
+import { readToml } from '../../lib/toml'
 import { aggregate } from '../render'
 
 /**
@@ -31,19 +32,8 @@ interface CodexConfig {
 const BARE_KEY = /^[\w-]+$/
 
 /** `undefined` when the file does not exist: a missing one is never created. */
-async function readConfig(file: string): Promise<CodexConfig | undefined> {
-  let text: string
-  try {
-    text = await readFile(file, 'utf8')
-  } catch {
-    return undefined
-  }
-  try {
-    return Bun.TOML.parse(text) as CodexConfig
-  } catch {
-    throw new Error(`${file}: not valid TOML`)
-  }
-}
+const readConfig = async (file: string) =>
+  (await readToml(file)) as CodexConfig | undefined
 
 function mountState(config: CodexConfig, agent: MountedAgent): AgentMountState {
   const entry = config.agents?.[agent.name]

@@ -94,3 +94,8 @@ pi:
     enable: [shared-memory, project-memory, shared-search]
   models:
     file: '~/.pi/agent/models.json'
+
+vibe:
+  mcp:
+    file: '~/.vibe/config.d/agents.toml'
+    enable: [shared-memory, project-memory, shared-search]
