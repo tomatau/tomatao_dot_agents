@@ -96,6 +96,11 @@ pi:
     file: '~/.pi/agent/models.json'
 
 vibe:
+  profile: assistant
+  personalisation:
+    - dest: '~/.vibe/AGENTS.md'
+      target: dist/vibe/AGENTS.md
+  skills: native
   mcp:
     file: '~/.vibe/config.d/agents.toml'
     enable: [shared-memory, project-memory, shared-search]

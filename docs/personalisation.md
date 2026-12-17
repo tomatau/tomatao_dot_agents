@@ -60,6 +60,7 @@ Everything behavioural lives in `src/adapters/<harness>.ts`.
 | cursor      | `~/.cursor/rules/<name>.mdc`   | 1:1 rules             |
 | pi          | `~/.pi/agent/AGENTS.md`        | aggregate             |
 | warp        | `~/.agents/AGENTS.md`          | aggregate             |
+| vibe        | `~/.vibe/AGENTS.md`            | aggregate             |
 | hermes      | —                              | stub, not implemented |
 
 ## Commands

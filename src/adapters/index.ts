@@ -36,6 +36,7 @@ import { mcp as piMcp } from './pi/mcp'
 import { models as piModels } from './pi/models'
 import { personalisation as pi } from './pi/personalisation'
 import { mcp as vibeMcp } from './vibe/mcp'
+import { personalisation as vibe } from './vibe/personalisation'
 import { mcp as warpMcp } from './warp/mcp'
 import { personalisation as warp } from './warp/personalisation'
 import { mcp as zedMcp } from './zed/mcp'
@@ -45,7 +46,7 @@ import { personalisation as zed } from './zed/personalisation'
 const PERSONALISATION: Record<
   string,
   (links: AdapterLink[]) => PersonalisationAdapter
-> = { antigravity, claude, codex, opencode, zed, cursor, warp, pi }
+> = { antigravity, claude, codex, opencode, zed, cursor, warp, pi, vibe }
 
 /** A harness's personalisation adapter, with the profile whose notes it renders. */
 export interface HarnessPersonalisation {
