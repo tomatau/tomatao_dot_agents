@@ -1,6 +1,6 @@
 import { writeFile } from 'node:fs/promises'
 import type { McpServer } from '../../lib/mcp'
-import { plainTransport } from '../../lib/mcp'
+import { plainEntry, plainTransport } from '../../lib/mcp'
 import { readToml } from '../../lib/toml'
 
 // A Vibe config file's `[[mcp_servers]]`, read as the shared server model. A
@@ -9,15 +9,16 @@ import { readToml } from '../../lib/toml'
 
 const SERVERS = 'mcp_servers'
 
+// Vibe names each table's transport. Remote servers take `streamable-http`,
+// Vibe's own default, rather than its separate `http`.
+const VIBE_TRANSPORT = { http: 'streamable-http', stdio: 'stdio' } as const
+
 function entryOf({ name, transport }: McpServer): Record<string, unknown> {
-  return transport.kind === 'http'
-    ? { name, transport: 'streamable-http', url: transport.url }
-    : {
-        name,
-        transport: 'stdio',
-        command: transport.command,
-        args: transport.args,
-      }
+  return {
+    name,
+    transport: VIBE_TRANSPORT[transport.kind],
+    ...plainEntry(transport),
+  }
 }
 
 /** Each value as JSON, a valid TOML string or array of strings. */

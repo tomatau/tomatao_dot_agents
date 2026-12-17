@@ -32,8 +32,9 @@ interface CodexConfig {
 const BARE_KEY = /^[\w-]+$/
 
 /** `undefined` when the file does not exist: a missing one is never created. */
-const readConfig = async (file: string) =>
-  (await readToml(file)) as CodexConfig | undefined
+async function readConfig(file: string): Promise<CodexConfig | undefined> {
+  return (await readToml(file)) as CodexConfig | undefined
+}
 
 function mountState(config: CodexConfig, agent: MountedAgent): AgentMountState {
   const entry = config.agents?.[agent.name]
