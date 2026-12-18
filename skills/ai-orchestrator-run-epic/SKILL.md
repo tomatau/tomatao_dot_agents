@@ -101,7 +101,7 @@ hand_over()
 
    Log one row per partner, saying why you chose it.
 3. **Start the team.** Spawn each worker in `pi`, in Antigravity for a
-   Gemini model, or in Vibe for GLM, through your host, by `hosts/`, on its own worktree and
+   Gemini model, or in Vibe for Mistral, GLM, or DeepSeek, through your host, by `hosts/`, on its own worktree and
    branch, with `messages/opening.md`. Workers live for the whole epic.
 4. **Run the tasks.** Assign each piece of work with
    `messages/assignment.md`.
