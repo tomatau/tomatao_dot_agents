@@ -19,7 +19,6 @@ personalisation/*
 # machine-specific ones stay untracked.
 skills/*
 !skills/a11y-specs/
-!skills/ai-orchestrator-run-phase/
 !skills/ai-orchestrator-run-epic/
 !skills/code-quality-standard/
 !skills/codebase-consistency/
