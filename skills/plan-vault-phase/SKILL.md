@@ -38,6 +38,12 @@ Use the phase note the person names. Otherwise write one from the brief in
 Describe outcomes. The method and the repository hold how to reach them, and a
 second copy drifts.
 
+Write public behaviour in plain English. Name the caller, what they supply,
+what they can observe, and what happens in relevant failure cases. Link to
+an existing contract when it already states those details. List open
+contract decisions in the phase for the person to confirm before
+implementation.
+
 ## 2. Identify
 
 Follow the phase's method. Without one, read the repository the project names,
@@ -48,6 +54,18 @@ branch, review, and merge. Merge small changes that are related, or that touch
 the same files, into one task, since separate tasks on the same files conflict
 at merge. For example, "Rename `getLabel` in `link`" and "Rename `getLabel` in
 `button`" become one task: "Rename `getLabel` across components".
+
+Check each task against INVEST before writing it:
+
+- **Independent**. Give it an outcome that can be reviewed on its own.
+  Link any prerequisite in `depends_on`.
+- **Negotiable**. State the agreed behaviour. Leave implementation choices
+  to the person doing the work unless the brief settles them.
+- **Valuable**. Make clear who benefits and what becomes possible for them.
+- **Estimable**. Check that the scope and dependencies are clear enough to
+  apply the shared task-size rubric. Name any decision that prevents sizing.
+- **Small**. Keep it within one focused review. Split distinct outcomes.
+- **Testable**. State the observable result the reviewer can check.
 
 ## 3. Write
 
