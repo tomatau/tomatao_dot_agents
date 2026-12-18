@@ -38,8 +38,11 @@ Never use `gpt-6.2-astra` or `claude-fable-5-2`.
   step up a tier, only when a task stalls.
 - Effort moves some models far more than others: Sonnet gains most from it,
   Sol least.
-- `free-low` is slow, and its models retire without notice. Prefer `free-mid`
-  for a free route.
+- The `model-router/free-` routes are flaky: their runs often break part-way,
+  and their models retire without notice. Give them only short tasks that
+  finish quickly, such as a quick review or a few rote edits. Split longer
+  work into several short tasks rather than one long one, even when it is
+  rote. Of these routes, prefer `free-mid`, as `free-low` is also slow.
 - GLM 5.3 Flash is the free plan's only Vibe model, on T3 only. Its one
   published score is at max effort, and Vibe defaults it to `low`, so treat it
   as weak. It is slow, so give it small tasks and quick reviews, where its
