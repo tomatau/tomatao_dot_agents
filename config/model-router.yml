@@ -38,11 +38,9 @@ providers:
     keyEnv: OPENROUTER_API_KEY
     # Left out: recursive/flint-v1.1:free, estimated 22. Respan Gateway 0.3.0
     # fails a reply whose reasoning_tokens exceed its completion_tokens ("this
-    # format cannot represent the usage") and tries no other model. Most of
-    # Flint's replies do; ernie's do when cut off at max_tokens.
+    # format cannot represent the usage") and tries no other model.
     models:
-      - { model: baidu/ernie-5.5-flash-preview:free, score: 31.3 }
-      - { model: particle-ai/particle-1:free, score: 28, estimated: true }
+      - { model: z-ai/glm-5.3:free, score: 36, estimated: true }
       - { model: nvidia/nemotron-3.5-super-vl:free, score: 13.6 }
       - { model: nvidia/nemotron-3-ultra-550b-a55b:free, score: 11.8 }
       - { model: nvidia/nemotron-3.5-lightning:free, score: 5.5 }
@@ -51,11 +49,14 @@ providers:
   nvidia:
     baseUrl: https://integrate.api.nvidia.com/v1
     keyEnv: NVIDIA_API_KEY
+    # Left out: thinkingmachines/inkling-2-small and inkling-2-mini corrupt
+    # string tool-call arguments whenever the schema sets maxLength (breaking
+    # t3_submit_output); z-ai/glm-5.3-flash timed out without streaming.
     models:
+      - { model: moonshotai/kimi-k3.1-pro, score: 46.6 }
       - { model: stepfun-ai/step-5-preview, score: 40.4 }
-      - { model: thinkingmachines/inkling-2-small, score: 31 }
       - { model: minimaxai/minimax-m3.1-flash, score: 29 }
-      - { model: mistralai/mistral-large-4-1t-a52b, score: 23 }
+      - { model: qwen/qwen4-35b-a3b, score: 24.7 }
       - { model: poolside/laguna-xs-2.1, score: 22, estimated: true }
       - { model: nvidia/nemotron-3.5-super-vl-120b-a12b, score: 13.6 }
       - { model: nvidia/nemotron-3-ultra-550b-a55b, score: 11.8 }
@@ -91,10 +92,7 @@ routes:
   free-tiny: { band: tiny, tiers: [free] }
   free-low: { band: low, tiers: [free] }
   free-mid: { band: mid, tiers: [free] }
-  # Off while its two models are unreliable: Gemini 4 Hydrogen often returns
-  # 503 for high demand, and NVIDIA's step-5-preview writes tool calls as
-  # text, so agents stall.
-  # free-high: { band: high, tiers: [free] }
+  free-high: { band: high, tiers: [free] }
 
 # Routes naming their targets outright, outside the bands.
 pinned:
