@@ -35,11 +35,12 @@ above.
 | Provider | Model                       | Capability | Pays up to |
 | :------- | :-------------------------- | :--------- | :--------- |
 | `pi`     | `model-router/free-tiny`    | 14         | free only  |
-| `pi`     | `model-router/free-low`     | 23         | free only  |
-| `pi`     | `model-router/free-mid`     | 31         | free only  |
-| `pi`     | `model-router/thrifty-low`  | 23         | $1.25      |
-| `pi`     | `model-router/thrifty-mid`  | 31         | $3         |
-| `pi`     | `model-router/thrifty-high` | 40         | $3         |
+| `pi`     | `model-router/free-low`     | 25         | free only  |
+| `pi`     | `model-router/free-mid`     | 36         | free only  |
+| `pi`     | `model-router/free-high`    | 47         | free only  |
+| `pi`     | `model-router/thrifty-low`  | 25         | $1.25      |
+| `pi`     | `model-router/thrifty-mid`  | 36         | $3         |
+| `pi`     | `model-router/thrifty-high` | 47         | $3         |
 
 ## Pairing an implementer with a reviewer
 
@@ -50,7 +51,7 @@ misses. Keep strong models for large or subtle work, and the final review.
 | Band   | Capability | Models                                                                          |
 | :----- | :--------- | :------------------------------------------------------------------------------ |
 | weak   | under 30   | `free-tiny`, `free-low`, `thrifty-low`, `gpt-6-luna`, `claude-haiku-5-5`        |
-| mid    | 30 – 44    | `free-mid`, `thrifty-mid`, `thrifty-high`, `gpt-6.1-terra`, `claude-sonnet-5-5` |
+| mid    | 30 – 44    | `free-mid`, `free-high`, `thrifty-mid`, `thrifty-high`, `gpt-6.1-terra`, `claude-sonnet-5-5` |
 | strong | 45 or more | `gpt-6.2-sol`, `claude-opus-5-5`                                                |
 
 ```text

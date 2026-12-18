@@ -93,7 +93,7 @@ hand_over()
    leave unrelated ones alone. Workers branch from it and see only commits.
 2. **Design the team.** Choose partners from the tasks and
    `references/models.md`:
-   - at least one cheap partner, such as `free-mid` for quick reviews;
+   - at least one cheap partner, such as `free-mid` or `free-high` for quick reviews;
    - a strong partner only when the tasks need one;
    - partners from different providers, so they check each other's work;
    - no fixed size: each partner costs a cold start, your attention, and
