@@ -1,4 +1,13 @@
-# Models
+---
+name: model-selection
+description: >-
+  Choose models, effort levels, and shorthand aliases across providers
+  (pi, Antigravity, and Vibe): tiers, costs, strengths, and default alias
+  resolution. Use when choosing a model for a task, designing an epic team,
+  or resolving a shorthand model name.
+---
+
+# Model selection
 
 ## Tiers
 
@@ -71,3 +80,17 @@ routing benchmark, not our own measurements.
 Routing by task type gains little over a good default. One study puts the gain at
 about 2 points, so prefer provider mixing and right-sizing over chasing a
 specialist.
+
+## Aliases
+
+When the person uses a shorthand name that matches more than one model, resolve
+it here instead of asking:
+
+| Shorthand | Model                    |
+| :-------- | :----------------------- |
+| `neon`    | `gemini-4-neon`          |
+| `sol`     | `gpt-6.2-sol`            |
+| `opus`    | `claude-opus-5-5`        |
+| `sonnet`  | `claude-sonnet-5-5`      |
+| `flash`   | `mistral-5-0-flash`      |
+| `nano`    | `mistral-5-0-nano`       |

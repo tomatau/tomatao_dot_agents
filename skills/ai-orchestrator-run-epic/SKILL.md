@@ -22,8 +22,11 @@ The run takes any input that meets this contract:
 - **Tasks:** each with a title and a "done when" line, plus its size and whether
   it is rote, if known.
 - **Log:** where each task's log lives.
+- **Decisions:** where settled decisions with the person live (defaulting to
+  `## Decisions` in the epic's log file when no tracking skill supplies a
+  place).
 
-A tracking skill, such as `track-vault-phase`, supplies all three. A plain
+A tracking skill, such as `track-vault-phase`, supplies all four. A plain
 request becomes an epic with one task: fill in what is missing, and keep the
 log at `$(git rev-parse --path-format=absolute --git-common-dir)/ai-orchestrator/<epic>.md`,
 or at `~/.local/state/ai-orchestrator/<epic>.md` outside a repo. Both sit
@@ -91,8 +94,8 @@ hand_over()
    earlier run if this one continues it. Otherwise cut `epic/<name>`: take
    the person's related changes with it as a commit, or work in a worktree to
    leave unrelated ones alone. Workers branch from it and see only commits.
-2. **Design the team.** Choose partners from the tasks and
-   `references/models.md`:
+2. **Design the team.** Choose partners from the tasks and the
+   `model-selection` skill:
    - at least one cheap partner, such as `free-mid` or `free-high` for quick reviews;
    - a strong partner only when the tasks need one;
    - partners from different providers, so they check each other's work;
@@ -117,8 +120,12 @@ hand_over()
      before any other work, with its context intact. Compact a worker only
      before it starts on a different task.
    - Spread the reviews: the strong partner reviews the weak partners' work,
-     you review the strong partner's, and any idle worker reviews yours.
-     Weaker reviewers push for simplification.
+     you review the strong partner's, and another worker reviews yours against
+     `codebase-consistency`, `code-quality-standard`, and `testing-standard`
+     before it lands. Never cherry-pick your own commits onto `epic/<name>`
+     without an independent review; when no other worker is on the team, run
+     `cross-provider-review` or ask the person before landing them. Weaker
+     reviewers push for simplification.
    - A blocked task gets one log row naming the decision it needs. Carry on
      with the others.
    - A run that ends without a reply matching `schemas/reply.json` has not
@@ -141,15 +148,15 @@ hand_over()
    each. Never push, and never merge into the person's branches.
 6. **Hand over.** Stop every worker. Then list only what the person must
    decide or check: blocked tasks with their decisions, open points, and the
-   epic's done lines left unmet. Give the epic branch, the log's location, and
-   any memories the workers retained.
+   epic's done lines left unmet. Name each task's reviewer, the epic branch,
+   the log's location, and any memories the workers retained.
 
 Keep going until step 6, and follow the person's instructions mid-run.
 
 ## Review
 
-A reviewer fixes what it finds only when its model tier, by
-`references/models.md`, is at least the implementer's. It may then rewrite the
+A reviewer fixes what it finds only when its model tier, by the
+`model-selection` skill, is at least the implementer's. It may then rewrite the
 commits it reviewed, until you merge them. Otherwise it gives feedback, and
 the implementer acts on it. You may drop a weaker reviewer's feedback without
 replying.
@@ -159,6 +166,8 @@ replying.
 - Each worker appends one row per event to the task's log: the time, from
   `date +%Y-%m-%dT%H:%M`, and a few words.
 - The log and git hold the run's state, so a compacted worker loses nothing.
+- Settled decisions with the person go under `## Decisions` in the run's
+  decisions file.
 
 ## Skills
 

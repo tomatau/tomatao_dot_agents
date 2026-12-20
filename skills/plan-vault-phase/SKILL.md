@@ -42,7 +42,12 @@ Write public behaviour in plain English. Name the caller, what they supply,
 what they can observe, and what happens in relevant failure cases. Link to
 an existing contract when it already states those details. List open
 contract decisions in the phase for the person to confirm before
-implementation.
+implementation. Settled decisions live under `## Decisions` in the phase
+note; append each with
+`obsidian append path=<phase note> heading=Decisions content=<row>` (on a
+note without that heading, `obsidian` prints `Error: Heading "Decisions" not
+found` yet exits 0, so read its output and append `## Decisions` first), and
+drop it from the open list.
 
 ## 2. Identify
 

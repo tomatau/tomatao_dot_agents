@@ -28,6 +28,10 @@ the files yourself.
   `obsidian append path=<task note> heading=Log content=<row>`. On a note
   with no Log heading, it prints `Error: Heading "Log" not found` yet exits
   0, so read its output, and append `## Log` first.
+- **Decisions:** the phase note's `## Decisions` section. Append each settled
+  decision immediately with
+  `obsidian append path=<phase note> heading=Decisions content=<row>`,
+  creating `## Decisions` first if it is missing.
 
 ## Statuses
 

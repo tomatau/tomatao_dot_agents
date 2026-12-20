@@ -33,11 +33,12 @@ relay(reviewer.reply)
 
 1. **Resolve.** Match the provider loosely against your host's providers,
    then the model against that provider's models: an id, a display name, or a
-   unique part of either, ignoring case, spaces and hyphens. Both are
-   required; ask the person for a missing one, or one that matches nothing or
-   more than one, and say what it could be. The person chooses the reviewer,
-   so start whichever they name, and leave its options at their defaults
-   unless they name one.
+   unique part of either, ignoring case, spaces and hyphens. If a shorthand
+   matches more than one model, resolve it with the `model-selection` skill's
+   `## Aliases` table before asking. Both are required; ask the person for a
+   missing one, or one that matches nothing or more than one, and say what it
+   could be. The person chooses the reviewer, so start whichever they name,
+   and leave its options at their defaults unless they name one.
 2. **Skills.** After the model, an argument that names a folder in `<skills>`
    holding a `SKILL.md` is an extra pass, since the reviewer can read that
    file in any harness. The rest is the scope. Ask about an argument that is
@@ -52,9 +53,10 @@ relay(reviewer.reply)
 5. **Wait.** Let its completion wake you, by your host's reference.
 6. **Relay.** Read the reply. Check each finding against the code before you
    pass it on, since a reviewer states its mistakes as confidently as its
-   findings. Give the person each finding with its location, and say which
-   you agree with and why. The review informs the person's decision, so wait
-   for them to choose what to act on.
+   findings. When the change is in an active task or phase, edit (do not
+   commit) to apply findings you agree with, then report what you changed
+   alongside any findings you declined or that need a design decision. When
+   run as a standalone review, wait for the person to choose what to act on.
 
 ## Examples
 
