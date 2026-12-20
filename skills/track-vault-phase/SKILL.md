@@ -29,9 +29,11 @@ the files yourself.
   with no Log heading, it prints `Error: Heading "Log" not found` yet exits
   0, so read its output, and append `## Log` first.
 - **Decisions:** the phase note's `## Decisions` section. Append each settled
-  decision immediately with
+  decision immediately as a one-line bullet with
   `obsidian append path=<phase note> heading=Decisions content=<row>`,
-  creating `## Decisions` first if it is missing.
+  creating `## Decisions` first if it is missing. Read `## Decisions` back
+  after compaction and before listing open questions, so settled answers are
+  never re-asked.
 
 ## Statuses
 
