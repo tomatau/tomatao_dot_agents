@@ -45,6 +45,8 @@ providers:
       - { model: nvidia/nemotron-3-ultra-550b-a55b:free, score: 11.8 }
       - { model: nvidia/nemotron-3.5-lightning:free, score: 5.5 }
       - { model: google/gemma-4-31b-it:free, score: 4.4 }
+      # AA v5.1 at xhigh; provisional mid-band placement.
+      - { model: meta/muse-glimmer-1.5, score: 31, estimated: true, price: { in: 0.30, out: 1.20 } }
       - { model: stepfun/step-5, score: 40.4, price: { in: 1.00, out: 2.70 } }
   nvidia:
     baseUrl: https://integrate.api.nvidia.com/v1

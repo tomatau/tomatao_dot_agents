@@ -29,6 +29,7 @@ skills/*
 !skills/test-strategy/
 !skills/testing-standard/
 !skills/track-vault-phase/
+!skills/model-selection/
 .DS_Store
 mcp/.state.json
 
