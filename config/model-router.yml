@@ -6,9 +6,10 @@
 # A provider is a `vendor` the gateway knows, or an OpenAI-compatible
 # `baseUrl`; `keyEnv` names its key in model-router/env.local.
 #
-# Scores are the Artificial Analysis Intelligence Index at medium effort where
-# a model has effort levels; `estimated: true` marks a guess from other
-# benchmarks. Prices are $ per million tokens, OpenRouter's as a reference; a
+# Scores are the Artificial Analysis Intelligence Index v5.0.2 at medium effort
+# where a model has effort levels; `estimated: true` marks a guess from other
+# benchmarks. The bands are set on that scale: v5.1 scores run about 3–4
+# lower, so keep to v5.0.2 until the bands are reset. Prices are $ per million tokens, OpenRouter's as a reference; a
 # model with no price is free.
 #
 # A model's tier is the first whose limit its blended price is within. A
@@ -45,8 +46,9 @@ providers:
       - { model: nvidia/nemotron-3-ultra-550b-a55b:free, score: 11.8 }
       - { model: nvidia/nemotron-3.5-lightning:free, score: 5.5 }
       - { model: google/gemma-4-31b-it:free, score: 4.4 }
-      # AA v5.1 at xhigh; provisional mid-band placement.
-      - { model: meta/muse-glimmer-1.5, score: 31, estimated: true, price: { in: 0.30, out: 1.20 } }
+      # AA v5.1 gives 31 at xhigh; 34 is that plus the 3-point gap to v5.0.2.
+      # Provisional mid-band placement.
+      - { model: meta/muse-glimmer-1.5, score: 34, estimated: true, price: { in: 0.30, out: 1.20 } }
       - { model: stepfun/step-5, score: 40.4, price: { in: 1.00, out: 2.70 } }
   nvidia:
     baseUrl: https://integrate.api.nvidia.com/v1

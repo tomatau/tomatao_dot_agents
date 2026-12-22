@@ -20,7 +20,9 @@ the highest effort listed. `~` marks an estimate for a model the index does
 not list: its v5.0.2 score less 3, the typical drop between versions.
 
 A `model-router/free-` route tries the free models in its band in score order,
-so its capability is the model it tries first, and its range is the band.
+so its capability is the model it tries first, and its range is the band. The
+router still scores on v5.0.2, so these rows read about 3–4 high against the
+rest.
 
 | Tier   | Model                             | Cost  | Capability | Range   |
 | :----- | :-------------------------------- | :---- | :--------- | :------ |
