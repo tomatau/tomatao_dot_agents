@@ -82,8 +82,12 @@ while epic.open_tasks():
                 epic.queue_fix(reply.task, reply.feedback)
             case "passed":                       # clean, or fixed by the reviewer
                 git.cherry_pick(reply.task.commits, onto=epic.branch)
-            case "blocked":                      # carry on with the others
-                epic.log(reply.task, reply.decision_needed)
+            case "blocked":
+                answer = settle(reply.decision_needed)
+                if answer:                       # same worker, same work
+                    assign(reply.worker, reply.work.with_answer(answer))
+                    continue                     # it is busy again
+                epic.log(reply.task, reply.decision_needed)  # carry on with the others
         reply.worker.work = None                 # free, and keeps its context
 
 host.stop(team)
@@ -126,8 +130,12 @@ hand_over()
      without an independent review; when no other worker is on the team, run
      `cross-provider-review` or ask the person before landing them. Weaker
      reviewers push for simplification.
-   - A blocked task gets one log row naming the decision it needs. Carry on
-     with the others.
+   - Answer a `blocked` reply yourself when the epic, the code, the logs, or
+     the settled decisions settle it, or it is a technical call inside the
+     task. Send the same worker the assignment again with your answer in its
+     task context, and log both. Direction, scope, and trade-offs stay the
+     person's: those, and a task that blocks again on the same point, get one
+     log row naming the decision needed. Carry on with the others.
    - A run that ends without a reply matching `schemas/reply.json` has not
      replied, whatever its prose says. Ask the worker once to continue and
      reply. If it breaks again, give the work to another free worker, with
