@@ -87,6 +87,26 @@ Routing by task type gains little over a good default. One study puts the gain a
 about 2 points, so prefer provider mixing and right-sizing over chasing a
 specialist.
 
+## Allowances
+
+Each subscription refills on its own clock, so spend each at its pace. Before
+choosing a subscription model, run `scripts/allowances`, which reports what
+each has used:
+
+| Pool | Models |
+| :--- | :----- |
+| `codex` | `openai-codex/` |
+| `claude` | `anthropic/` |
+| `antigravity`, its Gemini windows | `gemini-` |
+| `mistral` | Vibe |
+
+- Among the models that can do the work, favour the pool whose `used%` is
+  furthest below its `gone%`, and avoid pools where it is above.
+- A pool's worst window decides for it. At 100% used, it is unavailable until
+  it resets.
+- The `model-router/free-` routes report no allowance.
+- If the script fails, choose without it.
+
 ## Aliases
 
 When the person uses a shorthand name that matches more than one model, resolve

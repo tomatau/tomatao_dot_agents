@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Print how much of each subscription window is used, from CodexBar, and name
+# on stderr each provider it could not read. Exits non-zero when CodexBar is
+# missing or reports no usage at all.
+#
+#   allowances
+#
+# One line per window: pool, window, percent used, percent of the window gone,
+# and the reset time. "-" means CodexBar does not say. A window with a reset
+# but no length, as Mistral's is, counts as a calendar month.
+set -euo pipefail
+
+if ! command -v codexbar >/dev/null; then
+  echo 'Cannot read allowances: codexbar is not installed' >&2
+  exit 1
+fi
+# codexbar exits non-zero when any one provider fails, and still reports the rest.
+report=$(codexbar usage --json) || true
+
+# Only chosen fields are printed: the report also holds account emails.
+jq -r '.[] | select(.error)
+  | "Cannot read the \(.provider) allowance: \(.error.message)"' <<<"$report" >&2
+
+rows=$(jq -r '
+  def span:
+    if .windowMinutes == 300 then "5-hour"
+    elif .windowMinutes == 10080 then "weekly"
+    elif .windowMinutes then "\(.windowMinutes)-minute"
+    else "monthly" end;
+  def gone:
+    (.resetsAt | sub("\\.[0-9]+"; "") | fromdateiso8601) as $end
+    | (if .windowMinutes then .windowMinutes * 60
+       else $end - ($end | gmtime | .[1] -= 1 | mktime) end) as $length
+    | 100 - ($end - now) / $length * 100
+    | [0, ., 100] | sort | .[1] | round;
+  .[]
+  | .provider as $pool
+  | .usage // empty
+  # Antigravity names each of its pools in the extra windows, which its
+  # unnamed windows only repeat.
+  | (if $pool == "antigravity" then empty
+     else (.primary, .secondary, .tertiary) | select(.) | [span, .]
+     end),
+    (.extraRateWindows[]? | [.title, .window])
+  | . as [$name, $window]
+  | $window
+  | select(.usedPercent != null and (.windowMinutes or .resetsAt))
+  | [$pool, $name, (.usedPercent | round),
+     (if .resetsAt then gone else "-" end), .resetsAt // "-"]
+  | @tsv
+' <<<"$report")
+
+if [[ -z $rows ]]; then
+  echo 'Cannot read allowances: codexbar reported no usage' >&2
+  exit 1
+fi
+printf 'pool\twindow\tused%%\tgone%%\tresets\n%s\n' "$rows"
