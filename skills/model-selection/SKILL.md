@@ -15,8 +15,9 @@ Workers run in `pi`, in Antigravity for Gemini, or in Vibe for Mistral, GLM,
 and DeepSeek, so these are their model ids, cheapest first within each tier. Cost is the API output price per
 million tokens. Capability is the
 [Artificial Analysis Intelligence Index](https://artificialanalysis.ai/leaderboards/models)
-(v5.0.2), December 2026: at medium effort, with the range from low to max
-effort.
+(v5.1), December 2026: at medium effort, with the range from the lowest to
+the highest effort listed. `~` marks an estimate for a model the index does
+not list: its v5.0.2 score less 3, the typical drop between versions.
 
 A `model-router/free-` route tries the free models in its band in score order,
 so its capability is the model it tries first, and its range is the band.
@@ -25,19 +26,20 @@ so its capability is the model it tries first, and its range is the band.
 | :----- | :-------------------------------- | :---- | :--------- | :------ |
 | weak   | `model-router/free-tiny`          | free  | 14         | 0 – 15  |
 | weak   | `model-router/free-low`           | free  | 25         | 15 – 25 |
-| weak   | `openai-codex/gpt-6-luna`         | $0.50 | 18         | 10 – 28 |
-| weak   | `anthropic/claude-haiku-5-5`      | $0.50 | 25         | 19 – 37 |
-| weak   | `deepseek-v4-1-flash-1017` (Vibe) | $1.20 | 28         | —       |
+| weak   | `openai-codex/gpt-6-luna`         | $0.50 | 16         | 9 – 24  |
+| weak   | `anthropic/claude-haiku-5-5`      | $0.50 | 22         | 17 – 34 |
+| weak   | `deepseek-v4-1-flash-1017` (Vibe) | $1.20 | ~25        | —       |
 | mid    | `model-router/free-mid`           | free  | 36         | 25 – 40 |
 | mid    | `model-router/free-high`          | free  | 47         | 40 +    |
-| mid    | `mistral-5-0-nano` (Vibe)         | $0.30 | 36 at max  | —       |
-| mid    | `mistral-5-0-flash` (Vibe)        | $0.60 | 40 at max  | —       |
-| mid    | `zai-glm-5-3` (Vibe)              | $4.40 | 36         | —       |
-| mid    | `openai-codex/gpt-6.1-terra`      | $5    | 38         | 29 – 51 |
-| mid    | `anthropic/claude-sonnet-5-5`     | $10   | 31         | 26 – 55 |
-| strong | `openai-codex/gpt-6.2-sol`        | $10   | 52         | 41 – 57 |
-| strong | `gemini-4-neon` (Antigravity)     | $15   | 55         | 44 – 62 |
-| strong | `anthropic/claude-opus-5-5`       | $20   | 48         | 35 – 59 |
+| mid    | `mistral-5-0-nano` (Vibe)         | $0.30 | 33 at max  | —       |
+| mid    | `mistral-5-0-flash` (Vibe)        | $0.60 | 37 at max  | —       |
+| mid    | `zai-glm-5-3` (Vibe)              | $4.40 | ~33        | —       |
+| mid    | `openai-codex/gpt-6.1-terra`      | $5    | 34         | 25 – 47 |
+| mid    | `gemini-helium` (Antigravity)     | $7.50 | 40         | 21 – 55 |
+| strong | `openai-codex/gpt-6.2-sol`        | $10   | 48         | 36 – 54 |
+| strong | `anthropic/claude-sonnet-5-6`     | $10   | 49         | 46 – 59 |
+| strong | `gemini-4-neon` (Antigravity)     | $15   | 51         | 39 – 59 |
+| strong | `anthropic/claude-opus-5-6`       | $20   | 59         | 59 – 65 |
 
 Never use `gpt-6.2-astra`, `claude-fable-5-2`, or `model-router/thrifty-*`.
 
@@ -57,6 +59,8 @@ Never use `gpt-6.2-astra`, `claude-fable-5-2`, or `model-router/thrifty-*`.
   Mistral 5 Flash and Nano beat it on both capability and cost.
 - Neon implements better than it reviews: community tests found errors in its
   codebase analysis. Run it at `high`; `xhigh` costs far more for little gain.
+- Helium is weaker than its price suggests, but it runs on the Antigravity
+  subscription: use it for mid-tier work when Antigravity has usage to spare.
 
 ## Strengths
 
@@ -66,10 +70,10 @@ routing benchmark, not our own measurements.
 
 | Task                                                   | Lean towards                                                 |
 | :----------------------------------------------------- | :----------------------------------------------------------- |
-| Hard debugging, architecture, long agentic work        | `claude-opus-5-5`                                            |
+| Hard debugging, architecture, long agentic work        | `claude-opus-5-6`                                            |
 | Long multi-step implementation and bug fixing          | `gemini-4-neon`                                              |
-| Routine features and code review                       | `gpt-6.2-sol`                                                |
-| Well-scoped fixes in volume                            | `mistral-5-0-flash`, `claude-sonnet-5-5`, `gpt-6.2-sol`          |
+| Routine features and code review                       | `gpt-6.2-sol`, `claude-sonnet-5-6`                           |
+| Well-scoped fixes in volume                            | `mistral-5-0-flash`, `claude-sonnet-5-6`, `gpt-6.2-sol`          |
 | Short reviews and harder small fixes                   | `free-high`, `mistral-5-0-flash`, or `free-mid` for speed        |
 | Small multi-step or terminal-heavy tasks               | `mistral-5-0-nano`, `deepseek-v4-1-flash-1017`, `claude-haiku-5-5`, or `free-mid` when short |
 | Small UI, HTML, or SVG pieces                          | `gpt-6-luna`                                                     |
@@ -89,8 +93,9 @@ it here instead of asking:
 | Shorthand | Model                    |
 | :-------- | :----------------------- |
 | `neon`    | `gemini-4-neon`          |
+| `helium`  | `gemini-helium`          |
 | `sol`     | `gpt-6.2-sol`            |
-| `opus`    | `claude-opus-5-5`        |
-| `sonnet`  | `claude-sonnet-5-5`      |
+| `opus`    | `claude-opus-5-6`        |
+| `sonnet`  | `claude-sonnet-5-6`      |
 | `flash`   | `mistral-5-0-flash`      |
 | `nano`    | `mistral-5-0-nano`       |
