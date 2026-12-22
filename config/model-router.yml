@@ -32,6 +32,9 @@ bands:
   low: [15, 25]
   mid: [25, 40]
   high: [40, 100]
+  # Too few free models score high to outlast a failure, so free-high takes
+  # the mid band's as a last resort.
+  mid-and-high: [25, 100]
 
 providers:
   openrouter:
@@ -96,7 +99,7 @@ routes:
   free-tiny: { band: tiny, tiers: [free] }
   free-low: { band: low, tiers: [free] }
   free-mid: { band: mid, tiers: [free] }
-  free-high: { band: high, tiers: [free] }
+  free-high: { band: mid-and-high, tiers: [free] }
 
 # Routes naming their targets outright, outside the bands.
 pinned:
