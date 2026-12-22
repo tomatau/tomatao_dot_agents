@@ -124,6 +124,8 @@ hand_over()
      check them again, by the `model-selection` skill. When its pool is
      unavailable or ahead of its pace, prefer another worker that can do the
      work.
+   - Your own pool counts too. When it is very low and another clearly has
+     room, hand the tasks you would have taken to a worker on that pool.
    - A worker is free once it reports. Feedback on its task returns to it
      before any other work, with its context intact. Compact a worker only
      before it starts on a different task.

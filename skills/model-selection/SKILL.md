@@ -104,7 +104,8 @@ each has used:
   furthest below its `gone%`, and avoid pools where it is above.
 - A pool's worst window decides for it. At 100% used, it is unavailable until
   it resets.
-- The `model-router/free-` routes report no allowance.
+- The `model-router/free-` routes report no allowance. When every subscription
+  pool is low, give them more of the work, split into short tasks.
 - If the script fails, choose without it.
 
 ## Aliases
