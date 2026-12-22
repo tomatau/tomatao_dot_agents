@@ -55,3 +55,13 @@ Never push, and never merge.
 Reply with data matching
 `~/.agents/skills/ai-orchestrator-run-epic/schemas/reply.json`. Read it if
 your host has not already given you the schema.
+
+If your host gives you a tool to submit the reply, pass it valid JSON, with
+double-quoted keys and strings:
+
+```json
+{"kind": "implemented", "summary": "What you did and found."}
+```
+
+If it rejects your reply twice, stop submitting, and end your turn with the
+JSON object alone as your final message.
