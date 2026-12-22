@@ -60,9 +60,9 @@ providers:
     # string tool-call arguments whenever the schema sets maxLength (breaking
     # t3_submit_output); z-ai/glm-5.3-flash timed out without streaming.
     models:
-      # Left out for now: moonshotai/kimi-k3.1-pro (score 46.6) took a minute to
-      # fail before each free-high reply on 22 December 2026.
-      - { model: stepfun-ai/step-5-preview, score: 40.4 }
+      # Left out for now: moonshotai/kimi-k3.1-pro (score 46.6) and
+      # stepfun-ai/step-5-preview (score 40.4). Requests to them were
+      # dropped after a minute on 22 December 2026. Try them again later.
       - { model: minimaxai/minimax-m3.1-flash, score: 29 }
       - { model: qwen/qwen4-35b-a3b, score: 24.7 }
       - { model: poolside/laguna-xs-2.1, score: 22, estimated: true }
