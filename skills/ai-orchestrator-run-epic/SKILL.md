@@ -120,6 +120,10 @@ hand_over()
      on that branch, and appends a log row.
    - Whoever changes code, you and reviewers included, reviews their own diff
      against the three standards before committing.
+   - Allowances move as the run goes. Before giving work to a strong worker,
+     check them again, by the `model-selection` skill. When its pool is
+     unavailable or ahead of its pace, prefer another worker that can do the
+     work.
    - A worker is free once it reports. Feedback on its task returns to it
      before any other work, with its context intact. Compact a worker only
      before it starts on a different task.
