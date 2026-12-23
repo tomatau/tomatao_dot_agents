@@ -9,6 +9,9 @@ alwaysApply: true
 
 - Use British English, active voice, short sentences, and Oxford commas. Use lists where they
   improve clarity.
+- Use the same term for the same concept throughout.
+- Express one idea per sentence.
+- Give one instruction per step. State conditions before actions.
 - Match the reply length to the weight of the ask.
 - Lead with the conclusion, or with the action I need to take.
 - Include evidence, paths, and caveats only when they change what I do. Code explanations
